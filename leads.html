@@ -138,7 +138,7 @@
   <div id="alFormBody" class="hidden">
   <label>رقم الواتساب</label>
   <input type="text" id="newPhone" placeholder="01xxxxxxxxx">
-  <label>اسم العميل (اختياري)</label>
+  <label>اسم العميل</label>
   <input type="text" id="newName">
   <label>نوع العميل</label>
   <select id="newCustomerType">
@@ -153,7 +153,7 @@
   </select>
   <label>الموظف المسؤول (يقترحه النظام تلقائي - تقدر تغيّره)</label>
   <select id="newEmployee"></select>
-  <label>ملاحظات (اختياري)</label>
+  <label>ملاحظات</label>
   <textarea id="newNotes" rows="2"></textarea>
   <label>الأولوية</label>
   <select id="newPriority">
@@ -186,7 +186,7 @@
 </div>
 
 <script>
-   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyo5ZtLqo9doFGd8msxfe1pXdxVyQ6Gy9E5rR-y1q6mYPwYL5sgb7Y-I9Klj8TQGzp-/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyo5ZtLqo9doFGd8msxfe1pXdxVyQ6Gy9E5rR-y1q6mYPwYL5sgb7Y-I9Klj8TQGzp-/exec';
 
 const GOVERNORATES = [
   'القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم',
@@ -197,7 +197,7 @@ const GOVERNORATES = [
 
 const DEPT_EMPLOYEES = {
   'سيلز': ['فاطمة'],
-  'صيانة': ['سندس', 'شهد', 'جنة', 'رودينا']
+  'صيانة': ['سندس', 'شهد', 'جنة', 'رودينا', 'ريهام']
 };
 
 const STATUSES = ['جديد', 'مهتم', 'متابعة', 'تم الاتفاق', 'تم التواصل', 'محافظة', 'السعر غالي', 'رفض'];
