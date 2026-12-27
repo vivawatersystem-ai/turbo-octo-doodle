@@ -3,49 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d6e6e">
 <title>توزيع أرقام العملاء - Vivawatersystem</title>
 <style>
   * { box-sizing: border-box; }
   body {
     font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-    background: #f2f6f8;
-    margin: 0;
-    padding: 16px;
-    color: #1f2d3d;
+    background: #f2f6f8; margin: 0; padding: 12px 12px 60px; color: #1f2d3d;
   }
   .card {
-    max-width: 720px;
-    margin: 0 auto;
-    background: #fff;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    margin-bottom: 16px;
+    max-width: 760px; margin: 0 auto 14px; background: #fff; border-radius: 12px;
+    padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
   }
-  h1 { font-size: 20px; text-align: center; color: #0d6e6e; }
-  h2 { font-size: 16px; color: #0d6e6e; margin-top: 0; }
+  h1 { font-size: 20px; text-align: center; color: #0d6e6e; margin-top: 0; }
+  h2 { font-size: 16px; color: #0d6e6e; margin: 0 0 8px; }
+  h3 { font-size: 14px; color: #0d6e6e; margin: 14px 0 6px; }
   label { display: block; margin: 10px 0 4px; font-size: 14px; font-weight: 600; }
   input, select, textarea {
     width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;
-    font-size: 14px; background: #fafafa;
+    font-size: 14px; background: #fafafa; font-family: inherit;
   }
+  textarea { resize: vertical; }
   button {
-    margin-top: 14px; width: 100%; padding: 12px; border: none; border-radius: 8px;
-    background: #0d6e6e; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer;
+    margin-top: 12px; width: 100%; padding: 12px; border: none; border-radius: 8px;
+    background: #0d6e6e; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; font-family: inherit;
   }
   button:hover { background: #0a5757; }
   button:disabled { background: #b0c4de !important; cursor: not-allowed; }
   button.secondary { background: #7a8a99; }
-  button.secondary:disabled { background: #b0c4de !important; }
-  .lead {
-    border: 1px solid #e3e8ec; border-radius: 10px; padding: 12px; margin-bottom: 10px;
-    background: #fbfdfd;
+  button.secondary:hover { background: #667583; }
+  button.mini { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; background: #eef2f2; color: #0d6e6e; }
+  button.mini:hover { background: #dde8e8; }
+  .hidden { display: none !important; }
+  .muted { text-align: center; color: #888; font-size: 13px; }
+  .error { color: #c0392b; }
+  .success { color: #1e8449; }
+
+  /* شريط علوي وتابات */
+  .topbar { max-width: 760px; margin: 0 auto 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .topbar .who { font-size: 14px; } .topbar .who small { display: block; color: #7a8a99; font-size: 12px; }
+  .topbar .actions { display: flex; gap: 6px; }
+  .tabs { max-width: 760px; margin: 0 auto 12px; display: flex; gap: 6px; overflow-x: auto; }
+  .tab-btn {
+    width: auto; margin: 0; flex: 1 0 auto; padding: 10px 14px; font-size: 14px;
+    background: #fff; color: #0d6e6e; border: 1px solid #d5e3e3; white-space: nowrap;
   }
-  .lead-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 4px; gap: 8px; }
+  .tab-btn:hover { background: #eef6f6; }
+  .tab-btn.active { background: #0d6e6e; color: #fff; border-color: #0d6e6e; }
+
+  /* الأرقام */
+  .lead { border: 1px solid #e3e8ec; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fbfdfd; }
+  .lead-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 4px; gap: 8px; flex-wrap: wrap; }
   .lead-row b { color: #444; }
-  .status-badge {
-    display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: bold;
-  }
+  .status-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
   .s-جديد { background: #e0e7ff; color: #3730a3; }
   .s-مهتم { background: #dbeafe; color: #1e40af; }
   .s-متابعة { background: #fef3c7; color: #92400e; }
@@ -54,139 +64,167 @@
   .s-محافظة { background: #f3e8ff; color: #6b21a8; }
   .s-السعر_غالي { background: #ffe4d6; color: #9a3412; }
   .s-رفض { background: #fee2e2; color: #991b1b; }
-  #msg { text-align: center; font-size: 14px; margin-top: 10px; min-height: 18px; }
-  .error { color: #c0392b; }
-  .success { color: #1e8449; }
-  .hidden { display: none !important; }
-  .tag { display:inline-block; background:#eef2f2; padding:2px 8px; border-radius:6px; font-size:12px; margin-right:4px;}
-  .wa-btn {
-    text-decoration: none; background: #25D366; color: #fff; padding: 4px 12px;
-    border-radius: 6px; font-size: 12px; font-weight: bold; white-space: nowrap;
+  .tag { display: inline-block; background: #eef2f2; padding: 2px 8px; border-radius: 6px; font-size: 12px; margin-right: 4px; }
+  .wa-btn, .call-btn {
+    text-decoration: none; color: #fff; padding: 6px 12px; border-radius: 6px;
+    font-size: 13px; font-weight: bold; white-space: nowrap; display: inline-block;
   }
-  .kpi-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
-  .kpi { background:#eef6f6; color:#0d6e6e; font-size:12px; font-weight:bold; padding:4px 10px; border-radius:20px; white-space: nowrap; }
-  .filters-row { display:flex; gap:8px; margin-bottom:12px; }
+  .wa-btn { background: #25D366; } .call-btn { background: #0d6e6e; }
+  .kpi-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .kpi { background: #eef6f6; color: #0d6e6e; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+  .kpi.warn { background: #fff3cd; color: #7a5b00; }
+  .filters-row { display: flex; gap: 8px; margin-bottom: 12px; }
   .filters-row input, .filters-row select { margin-top: 0; }
-  .admin-tools-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
-  .admin-tools-row button { flex: 1; min-width: 130px; margin-top:0; }
-  .sub-block { border-top:1px dashed #ddd; padding-top:8px; margin-top:8px; }
+  .tools-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tools-row button { flex: 1; min-width: 130px; margin-top: 0; }
+  .sub-block { border-top: 1px dashed #ddd; padding-top: 8px; margin-top: 8px; display: block; }
   .lead-summary { cursor: pointer; padding: 2px 0; }
   .lead-summary:hover { opacity: 0.85; }
   .lead-details { margin-top: 8px; }
+
+  /* أوامر / فنيين */
+  .order { border: 1px solid #e3e8ec; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fbfdfd; }
+  .order.today { border-color: #0d6e6e; background: #f2fafa; }
+  .order .info { font-size: 13px; line-height: 1.9; }
+  .date-badge { background: #eef2f2; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+  .date-badge.today { background: #0d6e6e; color: #fff; }
+  .date-badge.late { background: #fee2e2; color: #991b1b; }
+  .savebar { position: sticky; bottom: 8px; z-index: 5; }
+  .savebar button { box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+  .row2 { display: flex; gap: 8px; } .row2 > * { flex: 1; }
+
+  /* إشعارات */
+  #toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 99;
+    max-width: 92%; padding: 12px 18px; border-radius: 10px; color: #fff; font-size: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity .2s; text-align: center;
+  }
+  #toast.show { opacity: 1; }
+  #toast.ok { background: #1e8449; } #toast.error { background: #c0392b; } #toast.info { background: #34495e; }
+  .footer { text-align: center; color: #9aa7b2; font-size: 11px; margin-top: 20px; }
+  .warnbox { background: #fff3cd; color: #7a5b00; border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-top: 10px; }
+  #msg { text-align: center; font-size: 14px; margin-top: 10px; min-height: 18px; }
+  .check { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 10px; font-weight: normal; }
+  .check input { width: auto; }
 </style>
 </head>
 <body>
 
 <div class="card" id="loginCard">
   <h1>💧 توزيع أرقام العملاء</h1>
-  <label>كود الموظف</label>
-  <input type="text" id="codeInput" placeholder="أدخل كودك" autocomplete="off">
-  <button onclick="login()">دخول</button>
+  <label for="codeInput">كود الموظف</label>
+  <input type="password" id="codeInput" placeholder="أدخل كودك" autocomplete="off">
+  <label class="check"><input type="checkbox" id="rememberMe"> تذكّرني على الجهاز ده</label>
+  <button id="loginBtn">دخول</button>
   <div id="msg"></div>
+  <div id="versionWarn" class="warnbox hidden"></div>
 </div>
 
-<div class="card hidden" id="directDealCard">
-  <div class="lead-summary" onclick="toggleDirectDealForm()" style="display:flex;justify-content:space-between;align-items:center">
-    <h2 style="margin:0">➕ إضافة عميل مباشر (تم الاتفاق)</h2>
-    <span id="ddArrow">▾</span>
+<div id="app" class="hidden">
+  <div class="topbar">
+    <div class="who"><b id="userName"></b><small id="userRole"></small></div>
+    <div class="actions">
+      <button class="mini" id="refreshBtn" title="تحديث">🔄 تحديث</button>
+      <button class="mini" id="logoutBtn">خروج</button>
+    </div>
   </div>
-  <div id="ddFormBody" class="hidden">
-  <p style="font-size:12px;color:#7a8a99;margin:10px 0">استخدمها لو العميل جاهز واتفقتوا معاه على طول من غير ما تعدي بيه على مراحل المتابعة العادية.</p>
-  <label>رقم الواتساب</label>
-  <input type="text" id="ddPhone" placeholder="01xxxxxxxxx">
-  <label>رقم موبايل 2 (اختياري)</label>
-  <input type="text" id="ddPhone2">
-  <label>اسم العميل</label>
-  <input type="text" id="ddName">
-  <label>نوع العميل</label>
-  <select id="ddCustomerType">
-    <option value="">— اختر —</option>
-    <option value="شركة">شركة</option>
-    <option value="خارجي">خارجي</option>
-  </select>
-  <label>المحافظة</label>
-  <select id="ddGov"></select>
-  <label>المنطقة</label>
-  <input type="text" id="ddArea" placeholder="المنطقة بالتفصيل">
-  <div id="directDeptRow" class="hidden">
-    <label>القسم</label>
-    <select id="ddDept">
-      <option value="سيلز">سيلز</option>
-      <option value="صيانة">صيانة</option>
-    </select>
-  </div>
-  <label>العنوان بالتفصيل</label>
-  <textarea id="ddAddress" rows="2"></textarea>
-  <label>المطلوب تنفيذه / تفاصيل الاتفاق</label>
-  <textarea id="ddRequirement" rows="2"></textarea>
-  <label>تاريخ التنفيذ المتفق عليه</label>
-  <input type="date" id="ddExecDate">
-  <label>نوع الجهاز</label>
-  <input type="text" id="ddDevice">
-  <label>السعر</label>
-  <input type="text" id="ddPrice">
-  <button id="ddSubmitBtn" onclick="submitDirectDeal()">إضافة العميل (تم الاتفاق)</button>
-  <div id="ddMsg"></div>
-  </div>
+  <div class="tabs" id="tabs"></div>
+
+  <!-- الأرقام -->
+  <section id="tab-leads" class="hidden">
+    <div class="card">
+      <h2 id="listTitle">الأرقام</h2>
+      <div id="kpiBar" class="kpi-bar"></div>
+      <div class="filters-row">
+        <input type="text" id="searchInput" placeholder="بحث برقم أو اسم..." style="flex:2">
+        <select id="statusFilter" style="flex:1"></select>
+      </div>
+      <div id="leadsList"></div>
+    </div>
+  </section>
+
+  <!-- إضافة -->
+  <section id="tab-add" class="hidden">
+    <div class="card" id="directDealCard">
+      <h2>➕ إضافة عميل مباشر (تم الاتفاق)</h2>
+      <p class="muted" style="text-align:right">استخدمها لو العميل جاهز واتفقتوا معاه على طول من غير ما يعدي على مراحل المتابعة.</p>
+      <label>رقم الواتساب</label><input type="tel" id="ddPhone" placeholder="01xxxxxxxxx">
+      <label>رقم موبايل 2 (اختياري)</label><input type="tel" id="ddPhone2">
+      <label>اسم العميل</label><input type="text" id="ddName">
+      <label>نوع العميل</label>
+      <select id="ddType"><option value="">— اختر —</option><option value="شركة">شركة</option><option value="خارجي">خارجي</option></select>
+      <label>المحافظة</label><select id="ddGov"></select>
+      <label>المنطقة</label><input type="text" id="ddArea" placeholder="المنطقة بالتفصيل">
+      <div id="ddDeptRow" class="hidden"><label>القسم</label><select id="ddDept"></select></div>
+      <label>العنوان بالتفصيل</label><textarea id="ddAddress" rows="2"></textarea>
+      <label>المطلوب تنفيذه / تفاصيل الاتفاق</label><textarea id="ddReq" rows="2"></textarea>
+      <label>تاريخ التنفيذ المتفق عليه</label><input type="date" id="ddDate">
+      <label>نوع الجهاز</label><input type="text" id="ddDevice">
+      <label>السعر</label><input type="text" id="ddPrice" inputmode="numeric">
+      <button id="ddSubmit">إضافة العميل (تم الاتفاق)</button>
+    </div>
+
+    <div class="card hidden" id="addLeadCard">
+      <h2>➕ إضافة رقم جديد</h2>
+      <label>رقم الواتساب</label><input type="tel" id="alPhone" placeholder="01xxxxxxxxx">
+      <label>اسم العميل</label><input type="text" id="alName">
+      <label>نوع العميل</label>
+      <select id="alType"><option value="">— اختر —</option><option value="شركة">شركة</option><option value="خارجي">خارجي</option></select>
+      <label>القسم</label><select id="alDept"></select>
+      <label>الموظف المسؤول (يقترحه النظام تلقائي - تقدر تغيّره)</label><select id="alEmp"></select>
+      <label>ملاحظات</label><textarea id="alNotes" rows="2"></textarea>
+      <label>الأولوية</label>
+      <select id="alPriority"><option value="عادي">عادي</option><option value="مستعجل">مستعجل</option></select>
+      <button id="alSubmit">إضافة الرقم</button>
+    </div>
+  </section>
+
+  <!-- توزيع الفنيين -->
+  <section id="tab-assign" class="hidden">
+    <div class="card">
+      <h2>🛠 توزيع الفنيين على أوامر الشغل</h2>
+      <div id="todayChips" class="kpi-bar"></div>
+      <div class="filters-row">
+        <input type="text" id="assignSearch" placeholder="بحث باسم أو رقم أو منطقة..." style="flex:2">
+        <select id="assignDays" style="flex:1">
+          <option value="7">آخر 7 أيام</option><option value="14" selected>آخر 14 يوم</option>
+          <option value="30">آخر 30 يوم</option><option value="90">آخر 90 يوم</option>
+        </select>
+      </div>
+      <div id="assignList"></div>
+      <div class="savebar"><button id="assignSave" class="hidden">حفظ التعيينات</button></div>
+      <button class="secondary" id="syncTabsBtn">🔧 تحديث تابات الفنيين في الشيت</button>
+    </div>
+  </section>
+
+  <!-- التقرير -->
+  <section id="tab-report" class="hidden">
+    <div class="card">
+      <h2>📊 تقرير الأداء</h2>
+      <div class="tools-row">
+        <button class="secondary" id="archiveBtn">🗄 أرشفة القديم</button>
+        <button class="secondary" id="reportReload">🔄 تحديث التقرير</button>
+      </div>
+      <div id="reportContent"></div>
+    </div>
+  </section>
+
+  <!-- أوامر الفني -->
+  <section id="tab-tech" class="hidden">
+    <div class="card">
+      <h2>🔧 أوامر الشغل بتاعتي</h2>
+      <div id="techList"></div>
+    </div>
+  </section>
+
+  <div class="footer" id="footer"></div>
 </div>
 
-<div class="card hidden" id="adminCard">
-  <div class="lead-summary" onclick="toggleAddLeadForm()" style="display:flex;justify-content:space-between;align-items:center">
-    <h2 style="margin:0">➕ إضافة رقم جديد</h2>
-    <span id="alArrow">▾</span>
-  </div>
-  <div id="alFormBody" class="hidden">
-  <label>رقم الواتساب</label>
-  <input type="text" id="newPhone" placeholder="01xxxxxxxxx">
-  <label>اسم العميل</label>
-  <input type="text" id="newName">
-  <label>نوع العميل</label>
-  <select id="newCustomerType">
-    <option value="">— اختر —</option>
-    <option value="شركة">شركة</option>
-    <option value="خارجي">خارجي</option>
-  </select>
-  <label>القسم</label>
-  <select id="newDept" onchange="suggestEmployee()">
-    <option value="سيلز">سيلز</option>
-    <option value="صيانة">صيانة</option>
-  </select>
-  <label>الموظف المسؤول (يقترحه النظام تلقائي - تقدر تغيّره)</label>
-  <select id="newEmployee"></select>
-  <label>ملاحظات</label>
-  <textarea id="newNotes" rows="2"></textarea>
-  <label>الأولوية</label>
-  <select id="newPriority">
-    <option value="عادي">عادي</option>
-    <option value="مستعجل">مستعجل</option>
-  </select>
-  <button id="addLeadBtn" onclick="submitLead()">إضافة الرقم</button>
-  <div id="addMsg"></div>
-  </div>
-</div>
-
-<div class="card hidden" id="listCard">
-  <h2 id="listTitle">الأرقام</h2>
-  <div id="adminToolsRow" class="hidden admin-tools-row">
-    <button class="secondary" onclick="toggleReport()">📊 تقرير الأداء</button>
-    <button class="secondary" onclick="archiveNow()">🗄 أرشفة القديم</button>
-    <button class="secondary" onclick="syncTechnicianTabs()">🔧 تحديث تابات الفنيين</button>
-  </div>
-  <div id="kpiBar" class="kpi-bar"></div>
-  <div class="filters-row">
-    <input type="text" id="searchInput" placeholder="بحث برقم أو اسم..." oninput="applyFilters()" style="flex:2">
-    <select id="statusFilter" onchange="applyFilters()" style="flex:1"></select>
-  </div>
-  <div id="leadsList"></div>
-</div>
-
-<div class="card hidden" id="reportCard">
-  <h2>تقرير الأداء</h2>
-  <div id="reportContent"></div>
-</div>
+<div id="toast"></div>
 
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyo5ZtLqo9doFGd8msxfe1pXdxVyQ6Gy9E5rR-y1q6mYPwYL5sgb7Y-I9Klj8TQGzp-/exec';
+const PAGE_VERSION = 'v4-pro';          // لازم يطابق VERSION في Code.gs
 
 const GOVERNORATES = [
   'القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم',
@@ -194,724 +232,746 @@ const GOVERNORATES = [
   'أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ',
   'مطروح','الأقصر','قنا','شمال سيناء','سوهاج'
 ];
-
-const DEPT_EMPLOYEES = {
-  'سيلز': ['حنين'],
-  'صيانة': ['سندس', 'شهد', 'جنة', 'رودينا', 'ريهام']
-};
-
 const STATUSES = ['جديد', 'مهتم', 'متابعة', 'تم الاتفاق', 'تم التواصل', 'محافظة', 'السعر غالي', 'رفض'];
+const ROLE_LABELS = { admin: 'مدير عام', manager: 'مدير قسم', employee: 'موظف', technician: 'فني' };
 
 let currentCode = '';
-let currentRole = '';
-let currentUserName = '';
-let currentDepartment = '';
+let me = null;
+let config = { departments: {}, technicians: [] };
 let allLeads = [];
 let expandedRows = new Set();
+let activeTab = '';
+let lastLoad = 0;
+let assignData = null;
+let pendingAssign = {};
+const inFlight = new Set();
 
-function populateStaticLists() {
-  const statusFilter = document.getElementById('statusFilter');
-  const allOpt = document.createElement('option');
-  allOpt.value = ''; allOpt.textContent = 'كل الحالات';
-  statusFilter.appendChild(allOpt);
-  STATUSES.forEach(s => {
-    const opt = document.createElement('option');
-    opt.value = s; opt.textContent = s;
-    statusFilter.appendChild(opt);
-  });
+/* ---------------- أدوات عامة ---------------- */
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+}
+let toastTimer = null;
+function toast(msg, type, ms) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show ' + (type || 'info');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, ms || 3500);
+}
+function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
-  const ddGovSelect = document.getElementById('ddGov');
-  const ddEmptyOpt = document.createElement('option');
-  ddEmptyOpt.value = ''; ddEmptyOpt.textContent = '— اختر —';
-  ddGovSelect.appendChild(ddEmptyOpt);
-  GOVERNORATES.forEach(g => {
-    const opt = document.createElement('option');
-    opt.value = g; opt.textContent = g;
-    ddGovSelect.appendChild(opt);
-  });
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function dateInput(val) {
+  if (!val) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(val))) return val;
+  const d = new Date(val);
+  if (isNaN(d)) return '';
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function showDate(val) {
+  if (!val) return '';
+  const d = new Date(val);
+  return isNaN(d) ? esc(val) : d.toLocaleDateString('ar-EG');
+}
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
-  suggestEmployee();
+function normPhone(p) {
+  let d = String(p || '').replace(/[^0-9]/g, '');
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  if (d.length >= 12 && d.indexOf('20') === 0) d = d.slice(2);
+  return d.replace(/^0+/, '');
+}
+function waNumber(phone) {
+  let d = String(phone || '').replace(/[^0-9]/g, '');
+  if (d.indexOf('0') === 0) d = '20' + d.substring(1);
+  else if (d.length === 10) d = '20' + d;
+  return d;
+}
+function phoneOk(p) {
+  const d = String(p).replace(/[\s\-]/g, '');
+  if (/^(\+?20|0)?1[0125]\d{8}$/.test(d)) return true;
+  return confirm('الرقم "' + p + '" مش بصيغة موبايل مصري (11 رقم بيبدأ بـ 01).\nتكمل بيه برضو؟');
+}
+function opts(list, selected, placeholder) {
+  let h = placeholder ? '<option value="">' + esc(placeholder) + '</option>' : '';
+  list.forEach(v => { h += '<option value="' + esc(v) + '"' + (v === selected ? ' selected' : '') + '>' + esc(v) + '</option>'; });
+  return h;
 }
 
-function suggestEmployee() {
-  const dept = document.getElementById('newDept').value;
-  const empSelect = document.getElementById('newEmployee');
-  empSelect.innerHTML = '';
-  (DEPT_EMPLOYEES[dept] || []).forEach(name => {
-    const opt = document.createElement('option');
-    opt.value = name; opt.textContent = name;
-    empSelect.appendChild(opt);
-  });
+/* ---------------- الاتصال بالسيرفر ---------------- */
+// كل الطلبات POST (الكود مبيظهرش في الرابط). نفس requestId بيتبعت في المحاولات علشان السيرفر مايكررش العملية.
+async function api(action, payload, retries) {
+  const body = JSON.stringify(Object.assign({ action: action, code: currentCode, requestId: uuid() }, payload || {}));
+  let lastErr;
+  for (let i = 0; i <= (retries || 0); i++) {
+    try {
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: body });
+      return await res.json();
+    } catch (e) {
+      lastErr = e;
+      if (i < (retries || 0)) await sleep(1500 * (i + 1));
+    }
+  }
+  throw lastErr;
 }
 
-function login() {
-  const code = document.getElementById('codeInput').value.trim();
+// حفظ آمن: بيمنع الضغط المزدوج، وبيحاول تاني لو النت فصل، وبيقول الحقيقة لو معرفش يتأكد
+async function save(btn, key, action, payload, onOk) {
+  if (inFlight.has(key)) return null;
+  inFlight.add(key);
+  const label = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
+  try {
+    const data = await api(action, payload, 2);
+    if (data.error) { toast(data.error, 'error', 6500); return null; }
+    if (onOk) onOk(data);
+    return data;
+  } catch (e) {
+    toast('تعذّر الاتصال بالسيرفر ومقدرناش نتأكد إن العملية اتحفظت. حدّث الصفحة وراجع قبل ما تعيدها.', 'error', 8000);
+    return null;
+  } finally {
+    inFlight.delete(key);
+    if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = label; }
+  }
+}
+
+/* ---------------- الدخول ---------------- */
+function setMsg(text, cls) { const el = $('msg'); el.textContent = text; el.className = cls || ''; }
+
+async function login(codeOverride) {
+  const code = String(codeOverride || $('codeInput').value).trim();
   if (!code) return;
   setMsg('جاري التحقق...', '');
-  fetch(`${SCRIPT_URL}?action=checkCode&code=${encodeURIComponent(code)}`)
-    .then(r => r.json())
-    .then(data => {
-      if (!data.valid) {
-        setMsg('كود غير صحيح', 'error');
-        return;
-      }
-      currentCode = code;
-      currentRole = data.role;
-      currentUserName = data.name;
-      currentDepartment = data.department || '';
-      document.getElementById('loginCard').classList.add('hidden');
-      document.getElementById('listCard').classList.remove('hidden');
-      document.getElementById('directDealCard').classList.remove('hidden');
-      document.getElementById('listTitle').textContent =
-        (currentRole === 'admin' || currentRole === 'manager') ? `كل أرقام ${currentDepartment || ''}`.trim() : `أرقام ${data.name}`;
-      if (currentRole === 'admin') {
-        document.getElementById('listTitle').textContent = 'كل الأرقام';
-        document.getElementById('adminToolsRow').classList.remove('hidden');
-        document.getElementById('directDeptRow').classList.remove('hidden');
-      }
-      if (currentRole === 'admin' || currentRole === 'manager') {
-        document.getElementById('adminCard').classList.remove('hidden');
-      }
-      if (currentRole === 'manager') {
-        const deptSelect = document.getElementById('newDept');
-        deptSelect.value = currentDepartment;
-        deptSelect.disabled = true;
-        suggestEmployee();
-      }
-      loadLeads();
-    })
-    .catch(() => setMsg('في مشكلة في الاتصال', 'error'));
-}
-
-function setMsg(text, cls) {
-  const el = document.getElementById('msg');
-  el.textContent = text;
-  el.className = cls;
-}
-
-function toggleAddLeadForm() {
-  const body = document.getElementById('alFormBody');
-  const arrow = document.getElementById('alArrow');
-  if (body.classList.contains('hidden')) {
-    body.classList.remove('hidden');
-    arrow.textContent = '▴';
-  } else {
-    body.classList.add('hidden');
-    arrow.textContent = '▾';
+  $('loginBtn').disabled = true;
+  try {
+    currentCode = code;
+    const data = await api('checkCode', {}, 1);
+    if (!data.valid) {
+      currentCode = '';
+      store('crm_code', null);
+      setMsg('كود غير صحيح', 'error');
+      return;
+    }
+    me = { name: data.name, role: data.role, department: data.department || '' };
+    const cfg = await api('getConfig', {}, 1);
+    config = { departments: cfg.departments || {}, technicians: cfg.technicians || [] };
+    store('crm_code', $('rememberMe').checked || codeOverride ? code : null);
+    startApp(cfg.version);
+  } catch (e) {
+    currentCode = '';
+    setMsg('في مشكلة في الاتصال، جرّب تاني', 'error');
+  } finally {
+    $('loginBtn').disabled = false;
   }
 }
 
-function toggleDirectDealForm() {
-  const body = document.getElementById('ddFormBody');
-  const arrow = document.getElementById('ddArrow');
-  if (body.classList.contains('hidden')) {
-    body.classList.remove('hidden');
-    arrow.textContent = '▴';
-  } else {
-    body.classList.add('hidden');
-    arrow.textContent = '▾';
+function logout() { store('crm_code', null); location.reload(); }
+
+function startApp(serverVersion) {
+  $('loginCard').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('userName').textContent = me.name;
+  $('userRole').textContent = ROLE_LABELS[me.role] + (me.department ? ' — ' + me.department : '');
+  $('footer').textContent = 'نسخة الصفحة ' + PAGE_VERSION + ' | نسخة السيرفر ' + (serverVersion || '?');
+  if (serverVersion && serverVersion !== PAGE_VERSION) {
+    toast('تنبيه: نسخة السيرفر (' + serverVersion + ') غير نسخة الصفحة (' + PAGE_VERSION + '). اعمل تحديث كامل للصفحة.', 'error', 9000);
   }
+
+  const tabs = me.role === 'technician' ? [['tech', '🔧 أوامري']] : [['leads', '📋 الأرقام'], ['add', '➕ إضافة']];
+  if (me.role === 'admin') tabs.push(['assign', '🛠 توزيع الفنيين'], ['report', '📊 التقرير']);
+  $('tabs').innerHTML = tabs.map(t => '<button class="tab-btn" data-tab="' + t[0] + '">' + t[1] + '</button>').join('');
+
+  fillStaticLists();
+  $('listTitle').textContent = me.role === 'admin' ? 'كل الأرقام' : (me.role === 'manager' ? 'أرقام ' + me.department : 'أرقامي');
+  showTab(tabs[0][0]);
 }
 
+function showTab(name) {
+  activeTab = name;
+  ['leads', 'add', 'assign', 'report', 'tech'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== name));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  if (name === 'leads') { if (!allLeads.length || Date.now() - lastLoad > 120000) loadLeads(); }
+  if (name === 'assign') loadAssignments();
+  if (name === 'report') renderReport();
+  if (name === 'tech') loadMyOrders();
+}
+
+function refreshCurrent() {
+  if (activeTab === 'leads') loadLeads();
+  else if (activeTab === 'assign') loadAssignments();
+  else if (activeTab === 'report') renderReport();
+  else if (activeTab === 'tech') loadMyOrders();
+  else toast('مفيش حاجة تتحدّث في الصفحة دي', 'info');
+}
+
+/* ---------------- القوايم الثابتة والنماذج ---------------- */
+function fillStaticLists() {
+  $('statusFilter').innerHTML = opts(STATUSES, '', 'كل الحالات');
+  $('ddGov').innerHTML = opts(GOVERNORATES, '', '— اختر —');
+  const depts = Object.keys(config.departments);
+
+  if (me.role === 'admin') {
+    $('ddDeptRow').classList.remove('hidden');
+    $('ddDept').innerHTML = opts(depts, depts[0]);
+  }
+  if (me.role === 'admin' || me.role === 'manager') {
+    $('addLeadCard').classList.remove('hidden');
+    $('alDept').innerHTML = opts(depts, me.role === 'manager' ? me.department : depts[0]);
+    $('alDept').disabled = me.role === 'manager';
+    fillEmployees();
+  }
+}
+function fillEmployees() {
+  const dept = $('alDept').value;
+  $('alEmp').innerHTML = '<option value="">(تلقائي - توزيع متساوي)</option>' + opts(config.departments[dept] || [], '');
+}
+
+/* ---------------- إضافة عميل مباشر / رقم جديد ---------------- */
 function submitDirectDeal() {
-  const phone = document.getElementById('ddPhone').value.trim();
-  const customerType = document.getElementById('ddCustomerType').value;
-  const customerName = document.getElementById('ddName').value.trim();
-  const governorate = document.getElementById('ddGov').value;
-  const area = document.getElementById('ddArea').value.trim();
-  const addressDetails = document.getElementById('ddAddress').value.trim();
-  const agreementDetails = document.getElementById('ddRequirement').value.trim();
-  const executionDate = document.getElementById('ddExecDate').value;
-  const deviceType = document.getElementById('ddDevice').value.trim();
-  const price = document.getElementById('ddPrice').value.trim();
-
-  if (!phone || !customerType || !customerName || !governorate || !area || !addressDetails ||
-      !agreementDetails || !executionDate || !deviceType || !price) {
-    document.getElementById('ddMsg').textContent = 'لازم تملي كل البيانات (الرقم، الاسم، نوع العميل، المحافظة، المنطقة، العنوان بالتفصيل، المطلوب تنفيذه، تاريخ التنفيذ، نوع الجهاز، السعر) - رقم موبايل 2 اختياري بس';
-    document.getElementById('ddMsg').className = 'error';
+  const v = id => $(id).value.trim();
+  const p = {
+    phone: v('ddPhone'), phone2: v('ddPhone2'), customerName: v('ddName'), customerType: $('ddType').value,
+    governorate: $('ddGov').value, area: v('ddArea'), addressDetails: v('ddAddress'),
+    agreementDetails: v('ddReq'), executionDate: $('ddDate').value, deviceType: v('ddDevice'), price: v('ddPrice')
+  };
+  if (!p.phone || !p.customerType || !p.customerName || !p.governorate || !p.area || !p.addressDetails ||
+      !p.agreementDetails || !p.executionDate || !p.deviceType || !p.price) {
+    toast('لازم تملي كل البيانات (رقم موبايل 2 اختياري بس)', 'error', 5000);
     return;
   }
+  if (!phoneOk(p.phone)) return;
+  if (me.role === 'admin') p.department = $('ddDept').value;
 
-  const btn = document.getElementById('ddSubmitBtn');
-  btn.disabled = true;
-  btn.textContent = 'جاري الحفظ...';
-
-  const payload = {
-    action: 'addDirectDeal',
-    code: currentCode,
-    phone: phone,
-    phone2: document.getElementById('ddPhone2').value.trim(),
-    customerName: customerName,
-    customerType: customerType,
-    governorate: governorate,
-    area: area,
-    addressDetails: addressDetails,
-    agreementDetails: agreementDetails,
-    executionDate: executionDate,
-    deviceType: deviceType,
-    price: price
-  };
-  if (currentRole === 'admin') {
-    payload.department = document.getElementById('ddDept').value;
-  }
-  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })
-    .then(r => r.json())
-    .then(data => {
-      btn.disabled = false;
-      btn.textContent = 'إضافة العميل (تم الاتفاق)';
-      if (data.error) {
-        document.getElementById('ddMsg').textContent = 'حصل خطأ: ' + data.error;
-        document.getElementById('ddMsg').className = 'error';
-        return;
-      }
-      document.getElementById('ddMsg').textContent = 'تمت إضافة العميل بنجاح';
-      document.getElementById('ddMsg').className = 'success';
-      ['ddPhone', 'ddPhone2', 'ddName', 'ddArea', 'ddAddress', 'ddRequirement', 'ddExecDate', 'ddDevice', 'ddPrice']
-        .forEach(id => { document.getElementById(id).value = ''; });
-      document.getElementById('ddGov').value = '';
-      document.getElementById('ddCustomerType').value = '';
-    })
-    .catch(() => {
-      btn.disabled = false;
-      btn.textContent = 'إضافة العميل (تم الاتفاق)';
-      document.getElementById('ddMsg').textContent = 'تم الحفظ بنجاح أو تأكد من الاتصال';
-      document.getElementById('ddMsg').className = 'success';
-    });
+  save($('ddSubmit'), 'directDeal', 'addDirectDeal', p, () => {
+    toast('تمت إضافة العميل وأمر الشغل بنجاح ✅', 'ok');
+    ['ddPhone', 'ddPhone2', 'ddName', 'ddArea', 'ddAddress', 'ddReq', 'ddDate', 'ddDevice', 'ddPrice'].forEach(id => { $(id).value = ''; });
+    $('ddGov').value = ''; $('ddType').value = '';
+  });
 }
 
 function submitLead(force) {
-  const phone = document.getElementById('newPhone').value.trim();
-  const customerName = document.getElementById('newName').value.trim();
-  const customerType = document.getElementById('newCustomerType').value;
-  const notes = document.getElementById('newNotes').value.trim();
-  if (!phone || !customerName || !customerType || !notes) {
-    document.getElementById('addMsg').textContent = 'لازم تملي كل البيانات (رقم الواتساب، اسم العميل، نوع العميل، ملاحظات)';
-    document.getElementById('addMsg').className = 'error';
-    return;
-  }
-
-  const btn = document.getElementById('addLeadBtn');
-  if (!force) {
-    btn.disabled = true;
-    btn.textContent = 'جاري الإضافة...';
-  }
-
-  const payload = {
-    action: 'addLead',
-    code: currentCode,
-    phone: phone,
-    customerName: document.getElementById('newName').value.trim(),
-    customerType: customerType,
-    department: document.getElementById('newDept').value,
-    employeeOverride: document.getElementById('newEmployee').value,
-    notes: document.getElementById('newNotes').value.trim(),
-    priority: document.getElementById('newPriority').value,
+  const v = id => $(id).value.trim();
+  const p = {
+    phone: v('alPhone'), customerName: v('alName'), customerType: $('alType').value, notes: v('alNotes'),
+    department: $('alDept').value, employeeOverride: $('alEmp').value, priority: $('alPriority').value,
     confirmDuplicate: !!force
   };
+  if (!p.phone || !p.customerName || !p.customerType || !p.notes) {
+    toast('لازم تملي كل البيانات (رقم الواتساب، اسم العميل، نوع العميل، ملاحظات)', 'error', 5000);
+    return;
+  }
+  if (!force && !phoneOk(p.phone)) return;
 
-  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })
-    .then(r => r.json())
-    .then(data => {
-      btn.disabled = false;
-      btn.textContent = 'إضافة الرقم';
-      if (data.duplicate) {
-        const ex = data.existingLead;
-        const exDate = ex.date ? new Date(ex.date).toLocaleDateString('ar-EG') : '';
-        const proceed = confirm(
-          `الرقم ده موجود قبل كده بتاريخ ${exDate} عند ${ex.employee} (${ex.department}) - الحالة: ${ex.status}.\nتحب تضيفه تاني؟`
-        );
-        if (proceed) submitLead(true);
-        return;
+  save($('alSubmit'), 'addLead', 'addLead', p, data => {
+    if (data.duplicate) {
+      const ex = data.existingLead;
+      const exDate = ex.date ? new Date(ex.date).toLocaleDateString('ar-EG') : '';
+      if (confirm('الرقم ده موجود قبل كده بتاريخ ' + exDate + ' عند ' + ex.employee + ' (' + ex.department + ') - الحالة: ' + ex.status + '.\nتحب تضيفه تاني؟')) {
+        setTimeout(() => submitLead(true), 0);
       }
-      if (data.error) {
-        document.getElementById('addMsg').textContent = 'حصل خطأ: ' + data.error;
-        document.getElementById('addMsg').className = 'error';
-        return;
-      }
-      document.getElementById('addMsg').textContent = `تمت الإضافة، اتوزع على: ${data.assignedEmployee}`;
-      document.getElementById('addMsg').className = 'success';
-      document.getElementById('newPhone').value = '';
-      document.getElementById('newName').value = '';
-      document.getElementById('newNotes').value = '';
-      document.getElementById('newCustomerType').value = '';
-      loadLeads();
-    })
-    .catch(() => {
-      btn.disabled = false;
-      btn.textContent = 'إضافة الرقم';
-      document.getElementById('addMsg').textContent = 'تمت الإضافة بنجاح أو تحقق من الاتصال';
-      document.getElementById('addMsg').className = 'success';
-      loadLeads();
-    });
+      return;
+    }
+    toast('تمت الإضافة، اتوزع على: ' + data.assignedEmployee, 'ok');
+    ['alPhone', 'alName', 'alNotes'].forEach(id => { $(id).value = ''; });
+    $('alType').value = '';
+    loadLeads(true);
+  });
 }
 
-function loadLeads() {
-  fetch(`${SCRIPT_URL}?action=getLeads&code=${encodeURIComponent(currentCode)}`)
-    .then(r => r.json())
-    .then(data => {
-      allLeads = data.leads || [];
-      renderKPIs(allLeads);
-      applyFilters();
-    })
-    .catch(() => {});
+/* ---------------- قايمة الأرقام ---------------- */
+const leadKey = l => l.id || ('r' + l.rowNum);
+const leadByKey = k => allLeads.find(l => leadKey(l) === k);
+
+async function loadLeads(silent) {
+  if (!silent) $('leadsList').innerHTML = '<p class="muted">جاري التحميل...</p>';
+  try {
+    const data = await api('getLeads', {}, 1);
+    if (data.error) { toast(data.error, 'error'); return; }
+    allLeads = data.leads || [];
+    lastLoad = Date.now();
+    renderKPIs();
+    applyFilters();
+  } catch (e) {
+    if (!silent) { $('leadsList').innerHTML = '<p class="muted error">مش قادر أحمّل الأرقام. اتأكد من الاتصال واضغط 🔄 تحديث.</p>'; }
+  }
 }
 
-function renderKPIs(leads) {
-  const container = document.getElementById('kpiBar');
-  const total = leads.length;
+function isStale(l) {
+  if (['تم الاتفاق', 'رفض'].indexOf(l.status) !== -1 || !l.lastUpdated) return false;
+  return (new Date() - new Date(l.lastUpdated)) / 86400000 >= 3;
+}
+
+function renderKPIs() {
   const counts = {};
-  STATUSES.forEach(s => (counts[s] = 0));
-  leads.forEach(l => { if (counts.hasOwnProperty(l.status)) counts[l.status]++; });
-  container.innerHTML =
-    `<span class="kpi">الإجمالي: ${total}</span>` +
-    STATUSES.filter(s => counts[s] > 0).map(s => `<span class="kpi">${s}: ${counts[s]}</span>`).join('');
+  STATUSES.forEach(s => { counts[s] = 0; });
+  let stale = 0;
+  allLeads.forEach(l => { if (counts.hasOwnProperty(l.status)) counts[l.status]++; if (isStale(l)) stale++; });
+  $('kpiBar').innerHTML = '<span class="kpi">الإجمالي: ' + allLeads.length + '</span>' +
+    STATUSES.filter(s => counts[s] > 0).map(s => '<span class="kpi">' + esc(s) + ': ' + counts[s] + '</span>').join('') +
+    ((me.role !== 'employee' && stale) ? '<span class="kpi warn">⚠️ متأخر: ' + stale + '</span>' : '');
 }
 
 function applyFilters() {
-  const searchTerm = document.getElementById('searchInput').value.trim();
-  const statusFilter = document.getElementById('statusFilter').value;
-  let filtered = allLeads;
-  if (statusFilter) {
-    filtered = filtered.filter(l => l.status === statusFilter);
-  }
-  if (searchTerm) {
-    filtered = filtered.filter(l =>
-      (l.phone && String(l.phone).includes(searchTerm)) ||
-      (l.customerName && String(l.customerName).includes(searchTerm))
-    );
-  }
-  renderLeads(sortLeads(filtered));
+  const term = $('searchInput').value.trim();
+  const st = $('statusFilter').value;
+  let list = allLeads;
+  if (st) list = list.filter(l => l.status === st);
+  if (term) list = list.filter(l => String(l.phone || '').includes(term) || String(l.customerName || '').includes(term));
+  renderLeads(sortLeads(list));
 }
 
 function sortLeads(leads) {
-  const sortByFollowUp = (arr) => {
-    const withDate = arr.filter(l => l.followUpDate);
-    const withoutDate = arr.filter(l => !l.followUpDate);
-    withDate.sort((a, b) => new Date(a.followUpDate) - new Date(b.followUpDate));
-    return [...withDate, ...withoutDate.slice().reverse()];
+  const byFollow = arr => {
+    const w = arr.filter(l => l.followUpDate), n = arr.filter(l => !l.followUpDate);
+    w.sort((a, b) => new Date(a.followUpDate) - new Date(b.followUpDate));
+    return w.concat(n.slice().reverse());
   };
-  const urgent = leads.filter(l => l.priority === 'مستعجل');
-  const normal = leads.filter(l => l.priority !== 'مستعجل');
-  return [...sortByFollowUp(urgent), ...sortByFollowUp(normal)];
+  return byFollow(leads.filter(l => l.priority === 'مستعجل')).concat(byFollow(leads.filter(l => l.priority !== 'مستعجل')));
 }
 
-function isStale(lead) {
-  if (['تم الاتفاق', 'رفض'].indexOf(lead.status) !== -1) return false;
-  if (!lead.lastUpdated) return false;
-  const days = (new Date() - new Date(lead.lastUpdated)) / (1000 * 60 * 60 * 24);
-  return days >= 3;
+function renderLeads(list) {
+  const box = $('leadsList');
+  if (!list.length) { box.innerHTML = '<p class="muted">مفيش أرقام تطابق البحث</p>'; return; }
+  box.innerHTML = list.map(cardHtml).join('');
 }
 
-function toWhatsAppNumber(phone) {
-  let digits = String(phone || '').replace(/[^0-9]/g, '');
-  if (digits.startsWith('0')) digits = '20' + digits.substring(1);
-  return digits;
-}
+function cardHtml(l) {
+  const k = leadKey(l);
+  const sc = 's-' + String(l.status).replace(/ /g, '_');
+  const exp = expandedRows.has(k);
+  const mgr = me.role === 'admin' || me.role === 'manager';
+  const depts = Object.keys(config.departments);
 
-function normalizePhoneJs(phone) {
-  return String(phone || '').replace(/[^0-9]/g, '');
-}
-
-function updateClosedDealExecuted(rowNum, executed) {
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateClosedDeal', code: currentCode, rowNum, executed })
-  })
-    .then(r => r.json())
-    .then(() => renderReport())
-    .catch(() => {});
-}
-
-function toggleReport() {
-  const card = document.getElementById('reportCard');
-  if (card.classList.contains('hidden')) {
-    renderReport();
-    card.classList.remove('hidden');
-  } else {
-    card.classList.add('hidden');
+  let deal = '';
+  if (l.status === 'تم الاتفاق') {
+    deal = `
+    <div class="sub-block">
+      <label style="margin-top:0">نوع العميل</label>
+      <select id="ct-${k}">${opts(['شركة', 'خارجي'], l.customerType, '— اختر —')}</select>
+      <label>المحافظة</label><select id="dg-${k}">${opts(GOVERNORATES, l.governorate, '— اختر —')}</select>
+      <label>المنطقة</label><input type="text" id="ar-${k}" placeholder="المنطقة بالتفصيل" value="${esc(l.area)}">
+      <label>العنوان بالتفصيل</label><textarea id="ad-${k}" rows="2">${esc(l.addressDetails)}</textarea>
+      <label>تفاصيل الاتفاق مع العميل</label><textarea id="ag-${k}" rows="2">${esc(l.agreementDetails)}</textarea>
+      <label>رقم موبايل 2 (اختياري)</label><input type="tel" id="p2-${k}" value="${esc(l.phone2)}">
+      <label>تاريخ التنفيذ المتفق عليه</label><input type="date" id="ed-${k}" value="${esc(dateInput(l.executionDate))}">
+      <label>نوع الجهاز</label><input type="text" id="dv-${k}" value="${esc(l.deviceType)}">
+      <label>السعر</label><input type="text" id="pr-${k}" inputmode="numeric" value="${esc(l.price)}">
+      <button class="secondary" data-act="saveDeal" data-key="${k}">حفظ تفاصيل الاتفاق</button>
+    </div>`;
   }
+
+  let reassign = '';
+  if (mgr) {
+    reassign = `
+    <div class="sub-block">
+      <label style="margin-top:0">تغيير القسم / الموظف</label>
+      <div class="row2">
+        <select id="rd-${k}" data-change="reDept" data-key="${k}" ${me.role === 'manager' ? 'disabled' : ''}>${opts(depts, l.department)}</select>
+        <select id="re-${k}">${opts(config.departments[l.department] || [], l.employee)}</select>
+      </div>
+      <button class="secondary" data-act="saveReassign" data-key="${k}">حفظ التغيير</button>
+    </div>`;
+  }
+
+  return `
+  <div class="lead" data-card="${k}">
+    <div class="lead-row lead-summary" data-act="toggle" data-key="${k}">
+      <span>
+        <b>${esc(l.customerName || 'بدون اسم')}</b>
+        <span class="tag">📱 ${esc(l.phone)}</span>
+        ${l.priority === 'مستعجل' ? '<span class="tag" style="background:#fee2e2;color:#991b1b">🔴</span>' : ''}
+        ${mgr && isStale(l) ? '<span class="tag" style="background:#fff3cd;color:#7a5b00">⚠️</span>' : ''}
+      </span>
+      <span><span class="status-badge ${esc(sc)}">${esc(l.status)}</span> <span id="ar-icon-${k}">${exp ? '▴' : '▾'}</span></span>
+    </div>
+    <div class="lead-details ${exp ? '' : 'hidden'}" id="d-${k}">
+      <div class="lead-row">
+        <a class="wa-btn" href="https://wa.me/${esc(waNumber(l.phone))}" target="_blank" rel="noopener">فتح واتساب</a>
+        <a class="call-btn" href="tel:${esc(String(l.phone).replace(/[^0-9+]/g, ''))}">📞 اتصال</a>
+      </div>
+      <div class="lead-row">
+        <span class="tag">📅 ${showDate(l.date)}</span>
+        <span class="tag">${esc(l.governorate || '-')}</span>
+        <span class="tag">${esc(l.department)}</span>
+        <span class="tag">${esc(l.employee)}</span>
+      </div>
+      <div class="lead-row">
+        <span>الحالة:</span>
+        <select data-change="status" data-key="${k}" data-old="${esc(l.status)}">${opts(STATUSES, l.status)}</select>
+      </div>
+      ${deal}
+      <div class="sub-block">
+        <label style="margin-top:0">المحافظة</label>
+        <select id="gv-${k}">${opts(GOVERNORATES, l.governorate, '— اختر —')}</select>
+        <button class="secondary" data-act="saveGov" data-key="${k}">حفظ المحافظة</button>
+      </div>
+      <div class="sub-block">
+        <textarea id="nt-${k}" rows="2" placeholder="اكتب ملاحظة...">${esc(l.notes)}</textarea>
+        <button class="secondary" data-act="saveNotes" data-key="${k}">حفظ الملاحظة</button>
+      </div>
+      <div class="sub-block">
+        <label style="margin-top:0">تاريخ المتابعة</label>
+        <input type="date" id="fu-${k}" value="${esc(dateInput(l.followUpDate))}">
+        <button class="secondary" data-act="saveFollow" data-key="${k}">حفظ تاريخ المتابعة</button>
+      </div>
+      ${reassign}
+    </div>
+  </div>`;
 }
 
-function renderReport() {
-  document.getElementById('reportContent').innerHTML = '<p style="text-align:center;color:#888">جاري التحميل...</p>';
+// بنحدّث الكارت اللي اتغير بس (مش القايمة كلها) علشان مايضيعش اللي مكتوب في كروت تانية
+function refreshCard(k) {
+  const l = leadByKey(k);
+  const el = document.querySelector('[data-card="' + k + '"]');
+  if (!l || !el) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = cardHtml(l);
+  el.replaceWith(tmp.firstElementChild);
+}
+function patchLead(k, fields) {
+  const l = leadByKey(k);
+  if (!l) return;
+  Object.assign(l, fields, { lastUpdated: new Date().toISOString() });
+  refreshCard(k);
+  renderKPIs();
+}
+function leadIds(k) { const l = leadByKey(k); return { id: l.id || undefined, rowNum: l.rowNum }; }
 
-  Promise.all([
-    fetch(`${SCRIPT_URL}?action=getClosedDeals&code=${encodeURIComponent(currentCode)}`).then(r => r.json()),
-    fetch(`${SCRIPT_URL}?action=getWorkOrders&code=${encodeURIComponent(currentCode)}`).then(r => r.json())
-  ])
-    .then(([closedData, ordersData]) => {
-      const closedDeals = closedData.deals || [];
-      const orders = ordersData.orders || [];
-      const ordersByPhone = {};
-      orders.forEach(o => { ordersByPhone[normalizePhoneJs(o.phone1)] = o; });
-
-      const stats = {};
-      allLeads.forEach(l => {
-        if (!stats[l.employee]) stats[l.employee] = { total: 0, closed: 0 };
-        stats[l.employee].total++;
-      });
-      closedDeals.forEach(l => {
-        if (!stats[l.employee]) stats[l.employee] = { total: 0, closed: 0 };
-        stats[l.employee].total++;
-        if (l.executed !== 'لا') stats[l.employee].closed++;
-      });
-
-      const names = Object.keys(stats);
-      const summaryHtml = names.length === 0
-        ? '<p style="text-align:center;color:#888">مفيش بيانات لسه</p>'
-        : names.map(name => {
-            const s = stats[name];
-            const rate = s.total ? Math.round((s.closed / s.total) * 100) : 0;
-            return `<div class="lead-row"><b>${name}</b><span>${s.total} رقم — ${s.closed} صفقة — ${rate}%</span></div>`;
-          }).join('');
-
-      let detailHtml;
-      if (closedDeals.length === 0) {
-        detailHtml = '<p style="text-align:center;color:#888">مفيش صفقات مقفولة لسه</p>';
-      } else {
-        detailHtml = closedDeals.map(l => {
-          const order = ordersByPhone[normalizePhoneJs(l.phone)];
-          const technician = order && order.technician ? order.technician : 'لسه ملحددش';
-          const executed = [l.agreementDetails, l.deviceType].filter(Boolean).join(' — ') || '-';
-          const dateShown = l.executionDate ? formatDateForInput(l.executionDate) :
-            (l.lastUpdated ? new Date(l.lastUpdated).toLocaleDateString('ar-EG') : '-');
-          return `
-            <div class="lead" style="margin-bottom:8px">
-              <div class="lead-row"><b>${l.customerName || l.phone}</b><span>الموظف: ${l.employee}</span></div>
-              <div class="lead-row"><span>الفني: ${technician}</span><span>التاريخ: ${dateShown}</span></div>
-              <div class="lead-row"><span>المنفذ: ${executed}</span></div>
-              <div class="lead-row">
-                <span>تم التنفيذ فعليًا؟</span>
-                <select onchange="updateClosedDealExecuted(${l.rowNum}, this.value)">
-                  <option value="نعم" ${l.executed !== 'لا' ? 'selected' : ''}>نعم — تُحسب العمولة</option>
-                  <option value="لا" ${l.executed === 'لا' ? 'selected' : ''}>لا — متتحسبش العمولة</option>
-                </select>
-              </div>
-            </div>`;
-        }).join('');
-      }
-
-      document.getElementById('reportContent').innerHTML =
-        `<h2 style="font-size:14px">ملخص لكل موظف</h2>${summaryHtml}` +
-        `<h2 style="font-size:14px;margin-top:16px">تفاصيل الصفقات المنفذة</h2>${detailHtml}`;
-    })
-    .catch(() => {
-      document.getElementById('reportContent').innerHTML = '<p style="text-align:center;color:#c0392b">تعذر تحميل التقرير</p>';
-    });
+function toggleLead(k) {
+  const d = $('d-' + k);
+  if (!d) return;
+  const open = d.classList.toggle('hidden') === false;
+  if (open) expandedRows.add(k); else expandedRows.delete(k);
+  const a = $('ar-icon-' + k);
+  if (a) a.textContent = open ? '▴' : '▾';
 }
 
-function syncTechnicianTabs() {
-  if (!confirm("هل تريد تحديث وإنشاء تابات الفنيين والتحصيل بناءً على الفلتر الحالي في شيت أوامر الشغل؟")) return;
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'syncTechnicianTabs', code: currentCode })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.success) {
-        alert(`تم إنشاء وتحديث تابات الفنيين والتحصيل بنجاح (${data.count} أمر شغل تم توزيعه)`);
-      } else {
-        alert('حصل خطأ: ' + (data.error || 'غير معروف'));
-      }
-    })
-    .catch(() => alert('في مشكلة في الاتصال بالسيرفر'));
+function saveGov(k, btn) {
+  const governorate = $('gv-' + k).value;
+  save(btn, 'g-' + k, 'updateStatus', Object.assign(leadIds(k), { governorate: governorate }), () => { patchLead(k, { governorate: governorate }); toast('تم حفظ المحافظة', 'ok'); });
+}
+function saveNotes(k, btn) {
+  const notes = $('nt-' + k).value;
+  save(btn, 'n-' + k, 'updateStatus', Object.assign(leadIds(k), { notes: notes }), () => { patchLead(k, { notes: notes }); toast('تم حفظ الملاحظة', 'ok'); });
+}
+function saveFollow(k, btn) {
+  const followUpDate = $('fu-' + k).value;
+  save(btn, 'f-' + k, 'updateStatus', Object.assign(leadIds(k), { followUpDate: followUpDate }), () => { patchLead(k, { followUpDate: followUpDate }); toast('تم حفظ تاريخ المتابعة', 'ok'); });
+}
+async function changeStatus(k, sel) {
+  const status = sel.value;
+  const ok = await save(null, 's-' + k, 'updateStatus', Object.assign(leadIds(k), { status: status }), () => {
+    expandedRows.add(k);
+    patchLead(k, { status: status });
+    toast('تم تغيير الحالة إلى ' + status, 'ok');
+  });
+  if (!ok) sel.value = sel.dataset.old;
+}
+function saveReassign(k, btn) {
+  const p = { newEmployee: $('re-' + k).value };
+  if (me.role === 'admin') p.newDepartment = $('rd-' + k).value;
+  save(btn, 'ra-' + k, 'reassign', Object.assign(leadIds(k), p), () => {
+    const f = { employee: p.newEmployee };
+    if (p.newDepartment) f.department = p.newDepartment;
+    patchLead(k, f);
+    toast('تم النقل', 'ok');
+  });
+}
+function saveDeal(k, btn) {
+  const v = id => $(id + '-' + k).value.trim();
+  const p = {
+    customerType: $('ct-' + k).value, governorate: $('dg-' + k).value, area: v('ar'), addressDetails: v('ad'),
+    agreementDetails: v('ag'), phone2: v('p2'), executionDate: $('ed-' + k).value, deviceType: v('dv'), price: v('pr')
+  };
+  if (!p.customerType || !p.governorate || !p.area || !p.addressDetails || !p.agreementDetails || !p.executionDate || !p.deviceType || !p.price) {
+    toast('لازم تملي كل بيانات الاتفاق (رقم موبايل 2 اختياري بس)', 'error', 5000);
+    return;
+  }
+  save(btn, 'deal-' + k, 'updateStatus', Object.assign(leadIds(k), p), () => {
+    allLeads = allLeads.filter(l => leadKey(l) !== k);
+    expandedRows.delete(k);
+    const el = document.querySelector('[data-card="' + k + '"]');
+    if (el) el.remove();
+    renderKPIs();
+    toast('تم حفظ الصفقة وإضافة أمر الشغل ✅', 'ok');
+  });
 }
 
-function archiveNow() {
-  if (!confirm('هيتم نقل الأرقام "تم الاتفاق" أو "رفض" الأقدم من 30 يوم لتبويب الأرشيف. تحب تكمل؟')) return;
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'archiveNow', code: currentCode })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.success) {
-        alert(`تم أرشفة ${data.archivedCount} رقم`);
-        loadLeads();
-      } else {
-        alert('حصل خطأ: ' + (data.error || 'غير معروف'));
-      }
-    })
-    .catch(() => alert('في مشكلة في الاتصال'));
-}
-
-function formatDateForInput(val) {
-  if (!val) return '';
+/* ---------------- توزيع الفنيين ---------------- */
+async function loadAssignments() {
+  $('assignList').innerHTML = '<p class="muted">جاري التحميل...</p>';
   try {
-    const d = new Date(val);
-    if (isNaN(d)) return '';
-    return d.toISOString().split('T')[0];
+    const data = await api('getAssignments', { days: $('assignDays').value }, 1);
+    if (data.error) { $('assignList').innerHTML = '<p class="muted error">' + esc(data.error) + '</p>'; return; }
+    assignData = data;
+    pendingAssign = {};
+    $('todayChips').innerHTML = '<span class="kpi">أوامر النهارده بفنيين:</span>' +
+      (Object.keys(data.todayCounts).length
+        ? Object.keys(data.todayCounts).map(t => '<span class="kpi">' + esc(t) + ': ' + data.todayCounts[t] + '</span>').join('')
+        : '<span class="kpi">لسه مفيش</span>');
+    renderAssignList();
   } catch (e) {
-    return '';
+    $('assignList').innerHTML = '<p class="muted error">مش قادر أحمّل الأوامر. اتأكد من الاتصال.</p>';
   }
 }
 
-function renderLeads(leads) {
-  const container = document.getElementById('leadsList');
-  container.innerHTML = '';
-  if (leads.length === 0) {
-    container.innerHTML = '<p style="text-align:center;color:#888">مفيش أرقام تطابق البحث</p>';
+const orderKey = o => o.id || ('r' + o.rowNum);
+
+function renderAssignList() {
+  if (!assignData) return;
+  const term = $('assignSearch').value.trim();
+  const today = todayStr();
+  let list = assignData.unassigned;
+  if (term) list = list.filter(o => [o.customerName, o.phone1, o.area, o.governorate, o.address].join(' ').includes(term));
+  if (!assignData.technicians.length) {
+    $('assignList').innerHTML = '<p class="muted error">مفيش فنيين متسجلين. ضيفهم في تاب "قائمة الفنيين" في الشيت.</p>';
     return;
   }
-  leads.forEach(lead => {
-    const div = document.createElement('div');
-    div.className = 'lead';
-    const statusClass = 's-' + lead.status.replace(/ /g, '_');
-    const displayDate = lead.date ? new Date(lead.date).toLocaleDateString('ar-EG') : '';
-    const isExpanded = expandedRows.has(lead.rowNum);
-    div.innerHTML = `
-      <div class="lead-row lead-summary" onclick="toggleLeadDetails(${lead.rowNum})">
-        <span>
-          <b>${lead.customerName || 'بدون اسم'}</b>
-          <span class="tag" style="margin-right:6px">📱 ${lead.phone}</span>
-          ${lead.priority === 'مستعجل' ? '<span class="tag" style="background:#fee2e2;color:#991b1b">🔴</span>' : ''}
-          ${(currentRole === 'admin' || currentRole === 'manager') && isStale(lead) ? '<span class="tag" style="background:#fff3cd;color:#7a5b00">⚠️</span>' : ''}
-        </span>
-        <span>
-          <span class="status-badge ${statusClass}">${lead.status}</span>
-          <span id="arrow-${lead.rowNum}">${isExpanded ? '▴' : '▾'}</span>
-        </span>
+  if (!list.length) { $('assignList').innerHTML = '<p class="muted">✅ مفيش أوامر من غير فني</p>'; updateAssignSave(); return; }
+  $('assignList').innerHTML = list.map(o => {
+    const k = orderKey(o);
+    const cls = o.executionDate === today ? 'today' : (o.executionDate && o.executionDate < today ? 'late' : '');
+    return `
+    <div class="order ${o.executionDate === today ? 'today' : ''}">
+      <div class="lead-row">
+        <b>${esc(o.customerName)}</b>
+        <span class="date-badge ${cls}">${o.executionDate ? esc(o.executionDate) : 'من غير تاريخ'}</span>
       </div>
-      <div id="details-${lead.rowNum}" class="lead-details ${isExpanded ? '' : 'hidden'}">
-        <div class="lead-row">
-          <a class="wa-btn" href="https://wa.me/${toWhatsAppNumber(lead.phone)}" target="_blank">فتح واتساب</a>
-        </div>
-        <div class="lead-row">
-          <span class="tag">📅 ${displayDate}</span>
-          <span class="tag">${lead.governorate || '-'}</span>
-          <span class="tag">${lead.department}</span>
-          <span class="tag">${lead.employee}</span>
-        </div>
-        <div class="lead-row">
-          <span class="status-badge ${statusClass}">${lead.status}</span>
-          <select onchange="changeStatus(${lead.rowNum}, this.value)">
-            ${STATUSES.map(s => `<option value="${s}" ${s === lead.status ? 'selected' : ''}>${s}</option>`).join('')}
-          </select>
-        </div>
-        ${lead.status === 'تم الاتفاق' ? `
-        <div class="lead-row sub-block" style="display:block">
-          <label style="margin-top:0">نوع العميل</label>
-          <select id="custType-${lead.rowNum}">
-            <option value="">— اختر —</option>
-            <option value="شركة" ${lead.customerType === 'شركة' ? 'selected' : ''}>شركة</option>
-            <option value="خارجي" ${lead.customerType === 'خارجي' ? 'selected' : ''}>خارجي</option>
-          </select>
-          <label>المحافظة</label>
-          <select id="dealGov-${lead.rowNum}"></select>
-          <label>المنطقة</label>
-          <input type="text" id="area-${lead.rowNum}" placeholder="المنطقة بالتفصيل" value="${lead.area || ''}">
-          <label>العنوان بالتفصيل</label>
-          <textarea id="address-${lead.rowNum}" rows="2" placeholder="العنوان بالتفصيل...">${lead.addressDetails || ''}</textarea>
-          <label>تفاصيل الاتفاق مع العميل</label>
-          <textarea id="agreement-${lead.rowNum}" rows="2" placeholder="اللي اتفقتوا عليه...">${lead.agreementDetails || ''}</textarea>
-          <label>رقم موبايل 2 (اختياري)</label>
-          <input type="text" id="phone2-${lead.rowNum}" placeholder="رقم تاني للعميل" value="${lead.phone2 || ''}">
-          <label>تاريخ التنفيذ المتفق عليه</label>
-          <input type="date" id="execdate-${lead.rowNum}" value="${formatDateForInput(lead.executionDate)}">
-          <label>نوع الجهاز</label>
-          <input type="text" id="device-${lead.rowNum}" placeholder="نوع الجهاز" value="${lead.deviceType || ''}">
-          <label>السعر</label>
-          <input type="text" id="price-${lead.rowNum}" placeholder="السعر المتفق عليه" value="${lead.price || ''}">
-          <button id="dealBtn-${lead.rowNum}" class="secondary" onclick="saveDealDetails(${lead.rowNum}, this)">حفظ تفاصيل الاتفاق</button>
-        </div>` : ''}
-        <div class="lead-row sub-block" style="display:block">
-          <label style="margin-top:0">المحافظة</label>
-          <select id="gov-${lead.rowNum}"></select>
-          <button class="secondary" onclick="saveGovernorate(${lead.rowNum})">حفظ المحافظة</button>
-        </div>
-        <div class="lead-row sub-block" style="display:block">
-          <textarea id="notes-${lead.rowNum}" data-status="${lead.status}" rows="2" placeholder="اكتب ملاحظة...">${lead.notes || ''}</textarea>
-          <button class="secondary" onclick="saveNotes(${lead.rowNum})">حفظ الملاحظة</button>
-        </div>
-        <div class="lead-row sub-block" style="display:block">
-          <label style="margin-top:0">تاريخ المتابعة</label>
-          <input type="date" id="followup-${lead.rowNum}" value="${formatDateForInput(lead.followUpDate)}">
-          <button class="secondary" onclick="saveFollowUp(${lead.rowNum})">حفظ تاريخ المتابعة</button>
-        </div>
-        ${(currentRole === 'admin' || currentRole === 'manager') ? `
-        <div class="lead-row sub-block" style="display:block">
-          <label style="margin-top:0">تغيير القسم / الموظف</label>
-          <select id="reDept-${lead.rowNum}" onchange="updateReassignEmployees(${lead.rowNum})" ${currentRole === 'manager' ? 'disabled' : ''}>
-            <option value="سيلز" ${lead.department === 'سيلز' ? 'selected' : ''}>سيلز</option>
-            <option value="صيانة" ${lead.department === 'صيانة' ? 'selected' : ''}>صيانة</option>
-          </select>
-          <select id="reEmp-${lead.rowNum}"></select>
-          <button class="secondary" onclick="reassignLead(${lead.rowNum})">حفظ التغيير</button>
-        </div>` : ''}
+      <div class="info">
+        📱 ${esc(o.phone1)} &nbsp;|&nbsp; 📍 ${esc([o.governorate, o.area].filter(Boolean).join(' - '))}<br>
+        ${o.address ? '🏠 ' + esc(o.address) + '<br>' : ''}
+        🔧 ${esc(o.requirement)} ${o.deviceType ? ' — ' + esc(o.deviceType) : ''} ${o.price !== '' ? ' — 💰 ' + esc(o.price) : ''}
       </div>
-    `;
-    container.appendChild(div);
-    populateGovernorateSelect(lead.rowNum, lead.governorate);
-    if (lead.status === 'تم الاتفاق') {
-      populateDealGovSelect(lead.rowNum, lead.governorate);
+      <select data-change="assign" data-key="${esc(k)}">${opts(assignData.technicians, pendingAssign[k] || '', '— اختر الفني —')}</select>
+    </div>`;
+  }).join('');
+  updateAssignSave();
+}
+
+function updateAssignSave() {
+  const n = Object.keys(pendingAssign).length;
+  const b = $('assignSave');
+  b.classList.toggle('hidden', n === 0);
+  b.textContent = 'حفظ التعيينات (' + n + ')';
+}
+
+function saveAssignments() {
+  const items = Object.keys(pendingAssign).map(k => {
+    const o = assignData.unassigned.find(x => orderKey(x) === k);
+    return o ? { id: o.id || undefined, rowNum: o.rowNum, technician: pendingAssign[k] } : null;
+  }).filter(Boolean);
+  if (!items.length) return;
+  save($('assignSave'), 'assign', 'assignMany', { items: items }, data => {
+    toast('تم تعيين ' + data.assigned + ' أمر' + (data.failed ? ' (فشل ' + data.failed + ')' : '') + ' ✅', data.failed ? 'info' : 'ok', 5000);
+    loadAssignments();
+  });
+}
+
+async function syncTabs(btn) {
+  if (!confirm('هيتم تحديث وإنشاء تابات الفنيين والتحصيل في الشيت بناءً على الفلتر الحالي في تاب أوامر الشغل. تكمل؟')) return;
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'جاري التحديث... (ممكن ياخد دقيقة)';
+  try {
+    const data = await api('syncTechnicianTabs', {}, 0);
+    if (data.success) toast('تم تحديث تابات الفنيين (' + data.count + ' أمر شغل)', 'ok', 5000);
+    else toast('حصل خطأ: ' + (data.error || 'غير معروف'), 'error', 7000);
+  } catch (e) {
+    toast('الاتصال فصل أثناء التحديث. افتح الشيت وراجع التابات.', 'error', 7000);
+  } finally { btn.disabled = false; btn.textContent = label; }
+}
+
+/* ---------------- التقرير ---------------- */
+async function renderReport() {
+  const box = $('reportContent');
+  box.innerHTML = '<p class="muted">جاري التحميل...</p>';
+  try {
+    const res = await Promise.all([api('getClosedDeals', { days: 31 }, 1), api('getWorkOrders', {}, 1)]);
+    const closed = res[0].deals || [], orders = res[1].orders || [];
+    if (res[0].error || res[1].error) { box.innerHTML = '<p class="muted error">' + esc(res[0].error || res[1].error) + '</p>'; return; }
+
+    const byId = {}, byPhone = {};
+    orders.forEach(o => { if (o.id) byId[o.id] = o; byPhone[normPhone(o.phone1)] = o; });
+
+    const stats = {};
+    const bump = (name, closedDeal) => {
+      if (!stats[name]) stats[name] = { total: 0, closed: 0 };
+      stats[name].total++;
+      if (closedDeal) stats[name].closed++;
+    };
+    allLeads.forEach(l => bump(l.employee, false));
+    closed.forEach(l => bump(l.employee, l.executed !== 'لا'));
+
+    const summary = Object.keys(stats).length
+      ? Object.keys(stats).map(n => {
+          const s = stats[n], rate = s.total ? Math.round(s.closed / s.total * 100) : 0;
+          return '<div class="lead-row"><b>' + esc(n) + '</b><span>' + s.total + ' رقم — ' + s.closed + ' صفقة — ' + rate + '%</span></div>';
+        }).join('')
+      : '<p class="muted">مفيش بيانات لسه</p>';
+
+    const detail = closed.length ? closed.map(l => {
+      const o = byId[l.id] || byPhone[normPhone(l.phone)];
+      const tech = o && o.technician ? o.technician : 'لسه ماتحددش';
+      const what = [l.agreementDetails, l.deviceType].filter(Boolean).join(' — ') || '-';
+      const d = l.executionDate ? dateInput(l.executionDate) : (l.lastUpdated ? new Date(l.lastUpdated).toLocaleDateString('ar-EG') : '-');
+      const ref = l.id || ('r' + l.rowNum);
+      return `
+      <div class="lead">
+        <div class="lead-row"><b>${esc(l.customerName || l.phone)}</b><span>الموظف: ${esc(l.employee)}</span></div>
+        <div class="lead-row"><span>الفني: ${esc(tech)}</span><span>التاريخ: ${esc(d)}</span></div>
+        <div class="lead-row"><span>المنفذ: ${esc(what)}</span></div>
+        <div class="lead-row"><span>تم التنفيذ فعليًا؟</span>
+          <select data-change="executed" data-id="${esc(l.id)}" data-row="${l.rowNum}">
+            <option value="نعم" ${l.executed !== 'لا' ? 'selected' : ''}>نعم — تُحسب العمولة</option>
+            <option value="لا" ${l.executed === 'لا' ? 'selected' : ''}>لا — متتحسبش العمولة</option>
+          </select></div>
+      </div>`;
+    }).join('') : '<p class="muted">مفيش صفقات مقفولة في آخر 31 يوم</p>';
+
+    box.innerHTML = '<h3>ملخص لكل موظف</h3>' + summary + '<h3>الصفقات المقفولة (آخر 31 يوم)</h3>' + detail;
+  } catch (e) {
+    box.innerHTML = '<p class="muted error">تعذر تحميل التقرير</p>';
+  }
+}
+
+async function archiveNow(btn) {
+  if (!confirm('هيتم نقل الأرقام "تم الاتفاق" أو "رفض" الأقدم من 30 يوم لتبويب الأرشيف. تكمل؟')) return;
+  save(btn, 'archive', 'archiveNow', {}, data => { toast('تم أرشفة ' + data.archivedCount + ' رقم', 'ok'); loadLeads(true); });
+}
+
+/* ---------------- شاشة الفني ---------------- */
+async function loadMyOrders() {
+  $('techList').innerHTML = '<p class="muted">جاري التحميل...</p>';
+  try {
+    const data = await api('getMyOrders', {}, 1);
+    if (data.error) { $('techList').innerHTML = '<p class="muted error">' + esc(data.error) + '</p>'; return; }
+    const today = data.today;
+    if (!data.orders.length) { $('techList').innerHTML = '<p class="muted">مفيش أوامر شغل متسجلة لك دلوقتي ✅</p>'; return; }
+    $('techList').innerHTML = data.orders.map(o => {
+      const k = orderKey(o);
+      const cls = o.executionDate === today ? 'today' : (o.executionDate && o.executionDate < today ? 'late' : '');
+      return `
+      <div class="order ${o.executionDate === today ? 'today' : ''}" data-order="${esc(k)}" data-id="${esc(o.id)}" data-row="${o.rowNum}">
+        <div class="lead-row"><b>${esc(o.customerName)}</b><span class="date-badge ${cls}">${o.executionDate === today ? 'النهارده' : esc(o.executionDate || 'من غير تاريخ')}</span></div>
+        <div class="info">
+          📍 ${esc([o.governorate, o.area].filter(Boolean).join(' - '))}<br>
+          ${o.address ? '🏠 ' + esc(o.address) + '<br>' : ''}
+          🔧 ${esc(o.requirement)} ${o.deviceType ? ' — ' + esc(o.deviceType) : ''}<br>
+          💰 السعر: ${esc(o.price)} ${o.notes ? '<br>📝 ' + esc(o.notes) : ''}
+        </div>
+        <div class="lead-row" style="margin-top:6px">
+          <a class="call-btn" href="tel:${esc(String(o.phone1).replace(/[^0-9+]/g, ''))}">📞 ${esc(o.phone1)}</a>
+          <a class="wa-btn" href="https://wa.me/${esc(waNumber(o.phone1))}" target="_blank" rel="noopener">واتساب</a>
+          ${o.phone2 ? '<a class="call-btn" href="tel:' + esc(String(o.phone2).replace(/[^0-9+]/g, '')) + '">📞 ' + esc(o.phone2) + '</a>' : ''}
+        </div>
+        <label>ما تم تنفيذه</label>
+        <textarea rows="2" data-f="done">${esc(o.done)}</textarea>
+        <label>التحصيل</label>
+        <input type="text" inputmode="numeric" data-f="collected" value="${esc(o.collected)}">
+        <button data-act="saveOrder" data-key="${esc(k)}">حفظ</button>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    $('techList').innerHTML = '<p class="muted error">مش قادر أحمّل الأوامر. اتأكد من الاتصال.</p>';
+  }
+}
+
+function saveOrder(btn) {
+  const card = btn.closest('[data-order]');
+  const payload = {
+    id: card.dataset.id || undefined, rowNum: Number(card.dataset.row),
+    done: card.querySelector('[data-f="done"]').value.trim(),
+    collected: card.querySelector('[data-f="collected"]').value.trim()
+  };
+  save(btn, 'ord-' + card.dataset.order, 'saveMyOrder', payload, () => toast('تم الحفظ ✅', 'ok'));
+}
+
+/* ---------------- ربط الأحداث ---------------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-tab]');
+  if (!t) return;
+  if (t.dataset.tab) { showTab(t.dataset.tab); return; }
+  const k = t.dataset.key;
+  switch (t.dataset.act) {
+    case 'toggle': toggleLead(k); break;
+    case 'saveGov': saveGov(k, t); break;
+    case 'saveNotes': saveNotes(k, t); break;
+    case 'saveFollow': saveFollow(k, t); break;
+    case 'saveDeal': saveDeal(k, t); break;
+    case 'saveReassign': saveReassign(k, t); break;
+    case 'saveOrder': saveOrder(t); break;
+  }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target.closest('[data-change]');
+  if (!t) return;
+  const k = t.dataset.key;
+  switch (t.dataset.change) {
+    case 'status': changeStatus(k, t); break;
+    case 'reDept': {
+      const l = leadByKey(k);
+      $('re-' + k).innerHTML = opts(config.departments[t.value] || [], l && l.department === t.value ? l.employee : '');
+      break;
     }
-    if (currentRole === 'admin' || currentRole === 'manager') {
-      populateReassignEmployees(lead.rowNum, lead.department, lead.employee);
+    case 'assign':
+      if (t.value) pendingAssign[k] = t.value; else delete pendingAssign[k];
+      updateAssignSave();
+      break;
+    case 'executed':
+      save(null, 'ex-' + (t.dataset.id || t.dataset.row), 'updateClosedDeal',
+        { id: t.dataset.id || undefined, rowNum: Number(t.dataset.row), executed: t.value },
+        () => toast('تم الحفظ', 'ok'));
+      break;
+  }
+});
+
+$('loginBtn').addEventListener('click', () => login());
+$('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('logoutBtn').addEventListener('click', logout);
+$('refreshBtn').addEventListener('click', refreshCurrent);
+$('searchInput').addEventListener('input', applyFilters);
+$('statusFilter').addEventListener('change', applyFilters);
+$('ddSubmit').addEventListener('click', submitDirectDeal);
+$('alSubmit').addEventListener('click', () => submitLead(false));
+$('alDept').addEventListener('change', fillEmployees);
+$('assignSave').addEventListener('click', saveAssignments);
+$('assignSearch').addEventListener('input', renderAssignList);
+$('assignDays').addEventListener('change', loadAssignments);
+$('syncTabsBtn').addEventListener('click', e => syncTabs(e.currentTarget));
+$('archiveBtn').addEventListener('click', e => archiveNow(e.currentTarget));
+$('reportReload').addEventListener('click', renderReport);
+
+// تحديث تلقائي للأرقام (بس لو مفيش حاجة مفتوحة أو بتتكتب)
+setInterval(() => {
+  if (!me || activeTab !== 'leads' || document.hidden || expandedRows.size > 0) return;
+  const a = document.activeElement;
+  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  if (Date.now() - lastLoad > 180000) loadLeads(true);
+}, 30000);
+
+/* ---------------- بداية التشغيل ---------------- */
+(async function init() {
+  // لو النسخة المنشورة على السيرفر قديمة نحذّر قبل ما أي حد يشتغل
+  try {
+    const res = await fetch(SCRIPT_URL + '?action=version');
+    const v = (await res.json()).version;
+    if (v !== PAGE_VERSION) {
+      const w = $('versionWarn');
+      w.textContent = '⚠️ نسخة السيرفر (' + (v || 'قديمة') + ') غير نسخة الصفحة (' + PAGE_VERSION + '). لازم تعمل Deploy بنسخة جديدة للكود.';
+      w.classList.remove('hidden');
     }
-  });
-}
-
-function toggleLeadDetails(rowNum) {
-  const details = document.getElementById(`details-${rowNum}`);
-  const arrow = document.getElementById(`arrow-${rowNum}`);
-  if (!details) return;
-  if (details.classList.contains('hidden')) {
-    details.classList.remove('hidden');
-    expandedRows.add(rowNum);
-    if (arrow) arrow.textContent = '▴';
-  } else {
-    details.classList.add('hidden');
-    expandedRows.delete(rowNum);
-    if (arrow) arrow.textContent = '▾';
-  }
-}
-
-function populateDealGovSelect(rowNum, currentGov) {
-  const govSelect = document.getElementById(`dealGov-${rowNum}`);
-  if (!govSelect) return;
-  const emptyOpt = document.createElement('option');
-  emptyOpt.value = ''; emptyOpt.textContent = '— اختر —';
-  govSelect.appendChild(emptyOpt);
-  GOVERNORATES.forEach(g => {
-    const opt = document.createElement('option');
-    opt.value = g; opt.textContent = g;
-    if (g === currentGov) opt.selected = true;
-    govSelect.appendChild(opt);
-  });
-}
-
-function populateGovernorateSelect(rowNum, currentGov) {
-  const govSelect = document.getElementById(`gov-${rowNum}`);
-  if (!govSelect) return;
-  const emptyOpt = document.createElement('option');
-  emptyOpt.value = ''; emptyOpt.textContent = '— اختر —';
-  govSelect.appendChild(emptyOpt);
-  GOVERNORATES.forEach(g => {
-    const opt = document.createElement('option');
-    opt.value = g; opt.textContent = g;
-    if (g === currentGov) opt.selected = true;
-    govSelect.appendChild(opt);
-  });
-}
-
-function saveGovernorate(rowNum) {
-  const val = document.getElementById(`gov-${rowNum}`).value;
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, governorate: val })
-  })
-    .then(r => r.json())
-    .then(() => loadLeads())
-    .catch(() => {});
-}
-
-function populateReassignEmployees(rowNum, department, currentEmployee) {
-  const empSelect = document.getElementById(`reEmp-${rowNum}`);
-  if (!empSelect) return;
-  empSelect.innerHTML = '';
-  (DEPT_EMPLOYEES[department] || []).forEach(name => {
-    const opt = document.createElement('option');
-    opt.value = name; opt.textContent = name;
-    if (name === currentEmployee) opt.selected = true;
-    empSelect.appendChild(opt);
-  });
-}
-
-function updateReassignEmployees(rowNum) {
-  const dept = document.getElementById(`reDept-${rowNum}`).value;
-  populateReassignEmployees(rowNum, dept, null);
-}
-
-function reassignLead(rowNum) {
-  const newDepartment = document.getElementById(`reDept-${rowNum}`).value;
-  const newEmployee = document.getElementById(`reEmp-${rowNum}`).value;
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'reassign', code: currentCode, rowNum, newDepartment, newEmployee })
-  })
-    .then(r => r.json())
-    .then(() => loadLeads())
-    .catch(() => {});
-}
-
-function saveDealDetails(rowNum, btn) {
-  if (btn) {
-    if (btn.disabled) return;
-  }
-  const customerType = document.getElementById(`custType-${rowNum}`).value;
-  const governorate = document.getElementById(`dealGov-${rowNum}`).value;
-  const area = document.getElementById(`area-${rowNum}`).value.trim();
-  const addressDetails = document.getElementById(`address-${rowNum}`).value.trim();
-  const agreementDetails = document.getElementById(`agreement-${rowNum}`).value.trim();
-  const phone2 = document.getElementById(`phone2-${rowNum}`).value.trim();
-  const executionDate = document.getElementById(`execdate-${rowNum}`).value;
-  const deviceType = document.getElementById(`device-${rowNum}`).value.trim();
-  const price = document.getElementById(`price-${rowNum}`).value.trim();
-
-  if (!customerType || !governorate || !area || !addressDetails || !agreementDetails || !executionDate || !deviceType || !price) {
-    alert('لازم تملي كل بيانات الاتفاق (نوع العميل، المحافظة، المنطقة، العنوان بالتفصيل، المطلوب تنفيذه، تاريخ التنفيذ، نوع الجهاز، السعر) - رقم موبايل 2 اختياري بس');
-    return;
-  }
-
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'جاري الحفظ...';
-  }
-
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, customerType, governorate, area, addressDetails, agreementDetails, phone2, executionDate, deviceType, price })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.error) {
-        alert('حصل خطأ: ' + data.error);
-        if (btn) { btn.disabled = false; btn.textContent = 'حفظ تفاصيل الاتفاق'; }
-        return;
-      }
-      loadLeads();
-    })
-    .catch(() => {
-      if (btn) { btn.disabled = false; btn.textContent = 'حفظ تفاصيل الاتفاق'; }
-      loadLeads();
-    });
-}
-
-function saveNotes(rowNum) {
-  const textarea = document.getElementById(`notes-${rowNum}`);
-  const status = textarea.dataset.status;
-  const notes = textarea.value;
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, status, notes })
-  })
-    .then(r => r.json())
-    .then(() => loadLeads())
-    .catch(() => {});
-}
-
-function saveFollowUp(rowNum) {
-  const val = document.getElementById(`followup-${rowNum}`).value;
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, followUpDate: val })
-  })
-    .then(r => r.json())
-    .then(() => loadLeads())
-    .catch(() => {});
-}
-
-function changeStatus(rowNum, newStatus) {
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, status: newStatus })
-  })
-    .then(r => r.json())
-    .then(() => loadLeads())
-    .catch(() => {});
-}
-
-populateStaticLists();
+  } catch (e) {}
+  const saved = load('crm_code');
+  if (saved) { $('rememberMe').checked = true; login(saved); }
+})();
 </script>
 </body>
 </html>
