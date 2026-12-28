@@ -170,6 +170,7 @@
   <div id="adminToolsRow" class="hidden admin-tools-row">
     <button class="secondary" onclick="toggleReport()">📊 تقرير الأداء</button>
     <button class="secondary" onclick="archiveNow()">🗄 أرشفة القديم</button>
+    <input type="date" id="syncDate" title="تاريخ أوامر الشغل" style="flex:1;min-width:140px;margin:0">
     <button class="secondary" onclick="syncTechnicianTabs()">🔧 تحديث تابات الفنيين</button>
   </div>
   <div id="kpiBar" class="kpi-bar"></div>
@@ -293,6 +294,7 @@ function login() {
       if (currentRole === 'admin') {
         document.getElementById('listTitle').textContent = 'كل الأرقام';
         document.getElementById('adminToolsRow').classList.remove('hidden');
+        document.getElementById('syncDate').value = localDateStr();
         document.getElementById('directDeptRow').classList.remove('hidden');
       }
       document.getElementById('adminCard').classList.remove('hidden');
@@ -624,16 +626,22 @@ function renderReport() {
     });
 }
 
+function localDateStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
 function syncTechnicianTabs() {
-  if (!confirm("هل تريد تحديث وإنشاء تابات الفنيين والتحصيل بناءً على الفلتر الحالي في شيت أوامر الشغل؟")) return;
+  const date = document.getElementById('syncDate').value || localDateStr();
+  if (!confirm('هل تريد تحديث وإنشاء تابات الفنيين والتحصيل لأوامر شغل يوم ' + date + '؟\n(مش بيعتمد على أي فلتر في الشيت)')) return;
   fetch(SCRIPT_URL, {
     method: 'POST',
-    body: JSON.stringify({ action: 'syncTechnicianTabs', code: currentCode })
+    body: JSON.stringify({ action: 'syncTechnicianTabs', code: currentCode, date: date })
   })
     .then(r => r.json())
     .then(data => {
       if (data.success) {
-        alert(`تم إنشاء وتحديث تابات الفنيين والتحصيل بنجاح (${data.count} أمر شغل تم توزيعه)`);
+        alert(`تم تحديث تابات الفنيين والتحصيل لأوامر يوم ${date} (${data.count} أمر شغل)`);
       } else {
         alert('حصل خطأ: ' + (data.error || 'غير معروف'));
       }
