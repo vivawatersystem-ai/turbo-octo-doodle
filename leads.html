@@ -195,12 +195,13 @@ const GOVERNORATES = [
   'مطروح','الأقصر','قنا','شمال سيناء','سوهاج'
 ];
 
-const DEPT_EMPLOYEES = {
-  'سيلز': ['حنين'],
-  'صيانة': ['سندس', 'شهد', 'جنة', 'رودينا', 'ريهام']
+// Fallback فقط — يتم تحديثها تلقائيًا من تاب "الموظفين" عبر checkCode
+let DEPT_EMPLOYEES = {
+  'سيلز': ['دعاء'],
+  'صيانة': ['جنة', 'شهد', 'رودينا', 'ريهام']
 };
 
-const DEPT_MANAGERS = { 'سيلز': 'تقي', 'صيانة': 'سندس' };
+let DEPT_MANAGERS = { 'سيلز': 'تقي', 'صيانة': 'سندس' };
 
 function employeesForDept(dept) {
   const list = (DEPT_EMPLOYEES[dept] || []).slice();
@@ -256,6 +257,23 @@ function populateStaticLists() {
   suggestEmployee();
 }
 
+function syncDeptSelects(departments) {
+  const deptKeys = Object.keys(departments || {});
+  if (!deptKeys.length) return;
+  ['newDept', 'ddDept'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = '';
+    deptKeys.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      sel.appendChild(opt);
+    });
+    if (prev && deptKeys.indexOf(prev) !== -1) sel.value = prev;
+  });
+}
+
 function suggestEmployee() {
   const dept = document.getElementById('newDept').value;
   const empSelect = document.getElementById('newEmployee');
@@ -295,6 +313,13 @@ function login() {
       currentRole = data.role;
       currentUserName = data.name;
       currentDepartment = data.department || '';
+      if (data.departments && Object.keys(data.departments).length) {
+        DEPT_EMPLOYEES = data.departments;
+        syncDeptSelects(data.departments);
+      }
+      if (data.managers) {
+        DEPT_MANAGERS = data.managers;
+      }
       document.getElementById('loginCard').classList.add('hidden');
       document.getElementById('listCard').classList.remove('hidden');
       document.getElementById('directDealCard').classList.remove('hidden');
