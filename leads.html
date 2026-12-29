@@ -320,8 +320,8 @@
   <label>المحافظة</label>
   <select id="newGov"></select>
   <div id="newFollowUpBox">
-    <label>تاريخ المتابعة</label>
-    <input type="date" id="newFollowUpDate">
+    <label>تاريخ ووقت المتابعة</label>
+    <input type="datetime-local" id="newFollowUpDate">
   </div>
   <div id="newDealFields" class="hidden sub-block">
     <label>المنطقة</label>
@@ -461,13 +461,37 @@ function formatDateForInput(val) {
   } catch (e) { return ''; }
 }
 
+function formatDateTimeForInput(val) {
+  if (!val) return '';
+  const str = String(val).trim();
+  const m = str.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);
+  if (m) return `${m[1]}T${m[2]}`;
+  try {
+    const d = new Date(val);
+    if (isNaN(d)) return '';
+    return d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0') + 'T' +
+      String(d.getHours()).padStart(2, '0') + ':' +
+      String(d.getMinutes()).padStart(2, '0');
+  } catch (e) { return ''; }
+}
+
+function formatFollowUpLabel(val) {
+  const dt = formatDateTimeForInput(val);
+  if (!dt) return '';
+  const [datePart, timePart] = dt.split('T');
+  return timePart && timePart !== '00:00' ? `${datePart} • ${timePart}` : datePart;
+}
+
 function getFollowUpState(lead) {
   if (['تم الاتفاق', 'رفض'].indexOf(lead.status) !== -1) return 'none';
-  const key = formatDateForInput(lead.followUpDate);
-  if (!key) return 'none';
+  const dt = formatDateTimeForInput(lead.followUpDate);
+  if (!dt) return 'none';
+  const datePart = dt.split('T')[0];
   const today = todayKey();
-  if (key === today) return 'today';
-  if (key < today) return 'overdue';
+  if (datePart === today) return 'today';
+  if (datePart < today) return 'overdue';
   return 'upcoming';
 }
 
@@ -902,9 +926,9 @@ function applyFilters() {
 
 function sortLeads(leads) {
   const sortByFollowUp = (arr) => {
-    const withDate = arr.filter(l => formatDateForInput(l.followUpDate));
-    const withoutDate = arr.filter(l => !formatDateForInput(l.followUpDate));
-    withDate.sort((a, b) => formatDateForInput(a.followUpDate).localeCompare(formatDateForInput(b.followUpDate)));
+    const withDate = arr.filter(l => formatDateTimeForInput(l.followUpDate));
+    const withoutDate = arr.filter(l => !formatDateTimeForInput(l.followUpDate));
+    withDate.sort((a, b) => formatDateTimeForInput(a.followUpDate).localeCompare(formatDateTimeForInput(b.followUpDate)));
     return [...withDate, ...withoutDate.slice().reverse()];
   };
   return [...sortByFollowUp(leads.filter(l => l.priority === 'مستعجل')), ...sortByFollowUp(leads.filter(l => l.priority !== 'مستعجل'))];
@@ -1025,14 +1049,16 @@ function renderLeads(leads) {
     const displayDate = lead.date ? new Date(lead.date).toLocaleDateString('ar-EG') : '';
     const isExpanded = expandedRows.has(lead.rowNum);
     const fuState = getFollowUpState(lead);
+    const fuLabel = formatFollowUpLabel(lead.followUpDate);
+    const fuTimeOnly = fuLabel.includes('•') ? fuLabel.split('•')[1].trim() : '';
     const currentPriority = lead.priority === 'مستعجل' ? 'مستعجل' : 'عادي';
     div.innerHTML = `
       <div class="lead-row lead-summary" onclick="toggleLeadDetails(${lead.rowNum})">
         <span>
           <b>${escapeHtml(lead.customerName || 'بدون اسم')}</b>
           <span class="tag" style="margin-right:6px">📱 ${escapeHtml(lead.phone)}</span>
-          ${fuState === 'today' ? '<span class="tag" style="background:#fef3c7;color:#92400e;border-color:#fde68a">⏰ متابعة اليوم</span>' : ''}
-          ${fuState === 'overdue' ? '<span class="tag" style="background:#fee2e2;color:#991b1b;border-color:#fecaca">⏳ متأخرة</span>' : ''}
+          ${fuState === 'today' ? `<span class="tag" style="background:#fef3c7;color:#92400e;border-color:#fde68a">⏰ اليوم${fuTimeOnly ? ' ' + escapeHtml(fuTimeOnly) : ''}</span>` : ''}
+          ${fuState === 'overdue' ? `<span class="tag" style="background:#fee2e2;color:#991b1b;border-color:#fecaca">⏳ متأخرة${fuLabel ? ' ' + escapeHtml(fuLabel) : ''}</span>` : ''}
           ${currentPriority === 'مستعجل' ? '<span class="tag" style="background:#fee2e2;color:#991b1b;border-color:#fecaca">🔴</span>' : ''}
           ${(currentRole === 'admin' || currentRole === 'manager') && isStale(lead) ? '<span class="tag" style="background:#fff3cd;color:#7a5b00;border-color:#ffe69c">⚠️</span>' : ''}
         </span>
@@ -1086,9 +1112,9 @@ function renderLeads(leads) {
           <button class="secondary" onclick="saveNotes(${lead.rowNum})">إضافة ملاحظة للسجل</button>
         </div>
         <div class="lead-row sub-block" style="display:block">
-          <label style="margin-top:0">تاريخ المتابعة</label>
-          <input type="date" id="followup-${lead.rowNum}" value="${escapeHtml(formatDateForInput(lead.followUpDate))}">
-          <button class="secondary" onclick="saveFollowUp(${lead.rowNum})">حفظ تاريخ المتابعة</button>
+          <label style="margin-top:0">تاريخ ووقت المتابعة</label>
+          <input type="datetime-local" id="followup-${lead.rowNum}" value="${escapeHtml(formatDateTimeForInput(lead.followUpDate))}">
+          <button class="secondary" onclick="saveFollowUp(${lead.rowNum})">حفظ موعد المتابعة</button>
         </div>
         ${(currentRole === 'admin' || currentRole === 'manager') ? `
         <div class="lead-row sub-block" style="display:block">
@@ -1200,7 +1226,7 @@ function saveNotes(rowNum) {
 
 function saveFollowUp(rowNum) {
   fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), followUpDate: document.getElementById(`followup-${rowNum}`).value }) })
-    .then(r => r.json()).then(d => d.error ? showNote('خطأ: ' + d.error, true) : (showNote('تم حفظ تاريخ المتابعة'), loadLeads())).catch(() => showNote('مشكلة في الاتصال', true));
+    .then(r => r.json()).then(d => d.error ? showNote('خطأ: ' + d.error, true) : (showNote('تم حفظ موعد المتابعة'), loadLeads())).catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function changeStatus(rowNum, newStatus) {
