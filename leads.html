@@ -270,7 +270,7 @@
   <select id="ddGov"></select>
   <label>المنطقة</label>
   <input type="text" id="ddArea" placeholder="المنطقة بالتفصيل">
-  <div id="directDeptRow" class="hidden">
+  <div id="directDeptRow">
     <label>القسم</label>
     <select id="ddDept">
       <option value="سيلز">سيلز</option>
@@ -538,13 +538,16 @@ function populateStaticLists() {
     ddGovSelect.appendChild(opt);
   });
 
+  syncDeptSelects(DEPT_EMPLOYEES);
   toggleNewLeadExtraFields();
   suggestEmployee();
 }
 
 function syncDeptSelects(departments) {
-  const deptKeys = Object.keys(departments || {});
-  if (!deptKeys.length) return;
+  const baseDepts = ['سيلز', 'صيانة'];
+  const extraDepts = Object.keys(departments || {});
+  const deptKeys = Array.from(new Set([...baseDepts, ...extraDepts]));
+
   ['newDept', 'ddDept'].forEach(id => {
     const sel = document.getElementById(id);
     if (!sel) return;
@@ -556,6 +559,7 @@ function syncDeptSelects(departments) {
       sel.appendChild(opt);
     });
     if (prev && deptKeys.indexOf(prev) !== -1) sel.value = prev;
+    else if (currentDepartment && deptKeys.indexOf(currentDepartment) !== -1) sel.value = currentDepartment;
   });
 }
 
@@ -595,20 +599,16 @@ function suggestEmployee() {
   const dept = document.getElementById('newDept').value;
   const empSelect = document.getElementById('newEmployee');
   empSelect.innerHTML = '';
-  if (currentUserName && currentRole !== 'admin' && currentRole !== 'manager') {
-    const me = document.createElement('option');
-    me.value = currentUserName; me.textContent = currentUserName + ' (أنا)';
-    empSelect.appendChild(me);
-    empSelect.disabled = true;
-    return;
-  }
   empSelect.disabled = false;
+
   const auto = document.createElement('option');
   auto.value = ''; auto.textContent = '(تلقائي - توزيع متساوي)';
   empSelect.appendChild(auto);
+
   employeesForDept(dept).forEach(name => {
     const opt = document.createElement('option');
-    opt.value = name; opt.textContent = name === currentUserName ? name + ' (أنا)' : name;
+    opt.value = name;
+    opt.textContent = name === currentUserName ? name + ' (أنا)' : name;
     empSelect.appendChild(opt);
   });
 }
@@ -654,8 +654,11 @@ function authenticateCode(code, options) {
       if (remember) saveCode(code);
       else if (!isRefresh && !silentAuto) clearSavedCode();
 
-      if (data.departments && Object.keys(data.departments).length) { DEPT_EMPLOYEES = data.departments; syncDeptSelects(data.departments); }
-      if (data.managers) DEPT_MANAGERS = data.managers;
+      if (data.departments && Object.keys(data.departments).length) {
+        DEPT_EMPLOYEES = Object.assign({}, DEPT_EMPLOYEES, data.departments);
+      }
+      if (data.managers) DEPT_MANAGERS = Object.assign({}, DEPT_MANAGERS, data.managers);
+      syncDeptSelects(DEPT_EMPLOYEES);
 
       document.getElementById('loginCard').classList.add('hidden');
       document.getElementById('listCard').classList.remove('hidden');
@@ -666,17 +669,18 @@ function authenticateCode(code, options) {
         (currentRole === 'admin' || currentRole === 'manager') ? `كل أرقام ${currentDepartment || ''}`.trim() : `أرقام ${data.name}`;
 
       const deptSelect = document.getElementById('newDept');
+      document.getElementById('directDeptRow').classList.remove('hidden');
+      deptSelect.disabled = false;
+
       if (currentRole === 'admin') {
         document.getElementById('listTitle').textContent = 'كل الأرقام';
         document.getElementById('adminToolsRow').classList.remove('hidden');
         if (!document.getElementById('syncDate').value) document.getElementById('syncDate').value = localDateStr();
-        document.getElementById('directDeptRow').classList.remove('hidden');
-        deptSelect.disabled = false;
       } else {
         document.getElementById('adminToolsRow').classList.add('hidden');
-        document.getElementById('directDeptRow').classList.add('hidden');
-        deptSelect.value = currentDepartment;
-        deptSelect.disabled = true;
+        if (currentDepartment && deptSelect.querySelector(`option[value="${currentDepartment}"]`)) {
+          deptSelect.value = currentDepartment;
+        }
       }
 
       populateEmployeeFilter();
@@ -769,8 +773,11 @@ function submitDirectDeal() {
   }
   const btn = document.getElementById('ddSubmitBtn');
   btn.disabled = true; btn.textContent = 'جاري الحفظ...';
-  const payload = { action: 'addDirectDeal', code: currentCode, phone, phone2: document.getElementById('ddPhone2').value.trim(), customerName, customerType, governorate, area, addressDetails, agreementDetails, executionDate, deviceType, price };
-  if (currentRole === 'admin') payload.department = document.getElementById('ddDept').value;
+  const payload = {
+    action: 'addDirectDeal', code: currentCode, phone, phone2: document.getElementById('ddPhone2').value.trim(),
+    customerName, customerType, governorate, area, addressDetails, agreementDetails, executionDate, deviceType, price,
+    department: document.getElementById('ddDept').value
+  };
   fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })
     .then(r => r.json())
     .then(data => {
