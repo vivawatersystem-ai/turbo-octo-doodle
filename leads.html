@@ -339,6 +339,25 @@ function toggleDirectDealForm() {
   }
 }
 
+function woNote(data) {
+  if (!data || !data.workOrderRow) return '';
+  return ' — أمر الشغل ' + (data.workOrderMode === 'add' ? 'اتضاف' : 'اتحدّث (الرقم موجود قبل كده)') + ' في تاب أوامر الشغل صف ' + data.workOrderRow;
+}
+
+function showNote(msg) {
+  let n = document.getElementById('note');
+  if (!n) {
+    n = document.createElement('div');
+    n.id = 'note';
+    n.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99;max-width:92%;padding:12px 18px;border-radius:10px;background:#1e8449;color:#fff;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.25);text-align:center';
+    document.body.appendChild(n);
+  }
+  n.textContent = msg;
+  n.style.display = 'block';
+  clearTimeout(showNote.t);
+  showNote.t = setTimeout(() => { n.style.display = 'none'; }, 9000);
+}
+
 function submitDirectDeal() {
   const phone = document.getElementById('ddPhone').value.trim();
   const customerType = document.getElementById('ddCustomerType').value;
@@ -390,7 +409,7 @@ function submitDirectDeal() {
         document.getElementById('ddMsg').className = 'error';
         return;
       }
-      document.getElementById('ddMsg').textContent = 'تمت إضافة العميل بنجاح';
+      document.getElementById('ddMsg').textContent = 'تمت إضافة العميل بنجاح' + woNote(data);
       document.getElementById('ddMsg').className = 'success';
       ['ddPhone', 'ddPhone2', 'ddName', 'ddArea', 'ddAddress', 'ddRequirement', 'ddExecDate', 'ddDevice', 'ddPrice']
         .forEach(id => { document.getElementById(id).value = ''; });
@@ -901,6 +920,7 @@ function saveDealDetails(rowNum, btn) {
         if (btn) { btn.disabled = false; btn.textContent = 'حفظ تفاصيل الاتفاق'; }
         return;
       }
+      if (data.workOrderRow) showNote('تم حفظ الصفقة' + woNote(data));
       loadLeads();
     })
     .catch(() => {
