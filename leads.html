@@ -15,12 +15,11 @@
   }
   .card {
     max-width: 720px;
-    margin: 0 auto;
+    margin: 0 auto 16px;
     background: #fff;
     border-radius: 12px;
     padding: 20px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    margin-bottom: 16px;
   }
   h1 { font-size: 20px; text-align: center; color: #0d6e6e; }
   h2 { font-size: 16px; color: #0d6e6e; margin-top: 0; }
@@ -201,10 +200,8 @@ const DEPT_EMPLOYEES = {
   'صيانة': ['سندس', 'شهد', 'جنة', 'رودينا', 'ريهام']
 };
 
-// مدير كل قسم (بيتحط في قايمة التوزيع جنب موظفين القسم)
 const DEPT_MANAGERS = { 'سيلز': 'تقي', 'صيانة': 'سندس' };
 
-// موظفين القسم + مدير القسم (من غير تكرار)
 function employeesForDept(dept) {
   const list = (DEPT_EMPLOYEES[dept] || []).slice();
   const m = DEPT_MANAGERS[dept];
@@ -220,6 +217,20 @@ let currentUserName = '';
 let currentDepartment = '';
 let allLeads = [];
 let expandedRows = new Set();
+
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getLeadPhone(rowNum) {
+  const found = allLeads.find(l => l.rowNum === rowNum);
+  return found ? found.phone : '';
+}
 
 function populateStaticLists() {
   const statusFilter = document.getElementById('statusFilter');
@@ -250,7 +261,6 @@ function suggestEmployee() {
   const empSelect = document.getElementById('newEmployee');
   empSelect.innerHTML = '';
 
-  // الموظف العادي بيضيف الرقم لنفسه بس
   if (currentUserName && currentRole !== 'admin' && currentRole !== 'manager') {
     const me = document.createElement('option');
     me.value = currentUserName; me.textContent = currentUserName + ' (أنا)';
@@ -259,7 +269,6 @@ function suggestEmployee() {
     return;
   }
 
-  // الأدمن: كل موظفين القسم. مدير القسم: موظفين قسمه ونفسه.
   empSelect.disabled = false;
   const auto = document.createElement('option');
   auto.value = ''; auto.textContent = '(تلقائي - توزيع متساوي)';
@@ -344,14 +353,15 @@ function woNote(data) {
   return ' — أمر الشغل ' + (data.workOrderMode === 'add' ? 'اتضاف' : 'اتحدّث (الرقم موجود قبل كده)') + ' في تاب أوامر الشغل صف ' + data.workOrderRow;
 }
 
-function showNote(msg) {
+function showNote(msg, isError) {
   let n = document.getElementById('note');
   if (!n) {
     n = document.createElement('div');
     n.id = 'note';
-    n.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99;max-width:92%;padding:12px 18px;border-radius:10px;background:#1e8449;color:#fff;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.25);text-align:center';
+    n.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99;max-width:92%;padding:12px 18px;border-radius:10px;color:#fff;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.25);text-align:center';
     document.body.appendChild(n);
   }
+  n.style.background = isError ? '#c0392b' : '#1e8449';
   n.textContent = msg;
   n.style.display = 'block';
   clearTimeout(showNote.t);
@@ -384,17 +394,17 @@ function submitDirectDeal() {
   const payload = {
     action: 'addDirectDeal',
     code: currentCode,
-    phone: phone,
+    phone,
     phone2: document.getElementById('ddPhone2').value.trim(),
-    customerName: customerName,
-    customerType: customerType,
-    governorate: governorate,
-    area: area,
-    addressDetails: addressDetails,
-    agreementDetails: agreementDetails,
-    executionDate: executionDate,
-    deviceType: deviceType,
-    price: price
+    customerName,
+    customerType,
+    governorate,
+    area,
+    addressDetails,
+    agreementDetails,
+    executionDate,
+    deviceType,
+    price
   };
   if (currentRole === 'admin') {
     payload.department = document.getElementById('ddDept').value;
@@ -419,8 +429,8 @@ function submitDirectDeal() {
     .catch(() => {
       btn.disabled = false;
       btn.textContent = 'إضافة العميل (تم الاتفاق)';
-      document.getElementById('ddMsg').textContent = 'تم الحفظ بنجاح أو تأكد من الاتصال';
-      document.getElementById('ddMsg').className = 'success';
+      document.getElementById('ddMsg').textContent = 'تعذر التأكد من الحفظ بسبب مشكلة في الاتصال، راجع الشيت قبل التكرار';
+      document.getElementById('ddMsg').className = 'error';
     });
 }
 
@@ -444,12 +454,12 @@ function submitLead(force) {
   const payload = {
     action: 'addLead',
     code: currentCode,
-    phone: phone,
-    customerName: document.getElementById('newName').value.trim(),
-    customerType: customerType,
+    phone,
+    customerName,
+    customerType,
     department: document.getElementById('newDept').value,
     employeeOverride: document.getElementById('newEmployee').value,
-    notes: document.getElementById('newNotes').value.trim(),
+    notes,
     priority: document.getElementById('newPriority').value,
     confirmDuplicate: !!force
   };
@@ -484,8 +494,8 @@ function submitLead(force) {
     .catch(() => {
       btn.disabled = false;
       btn.textContent = 'إضافة الرقم';
-      document.getElementById('addMsg').textContent = 'تمت الإضافة بنجاح أو تحقق من الاتصال';
-      document.getElementById('addMsg').className = 'success';
+      document.getElementById('addMsg').textContent = 'تعذر التأكد من الإضافة بسبب مشكلة في الاتصال، حدّث وتحقق قبل التكرار';
+      document.getElementById('addMsg').className = 'error';
       loadLeads();
     });
 }
@@ -494,11 +504,15 @@ function loadLeads() {
   fetch(`${SCRIPT_URL}?action=getLeads&code=${encodeURIComponent(currentCode)}`)
     .then(r => r.json())
     .then(data => {
+      if (data.error) {
+        showNote('خطأ في تحميل الأرقام: ' + data.error, true);
+        return;
+      }
       allLeads = data.leads || [];
       renderKPIs(allLeads);
       applyFilters();
     })
-    .catch(() => {});
+    .catch(() => showNote('مشكلة في الاتصال أثناء تحميل الأرقام', true));
 }
 
 function renderKPIs(leads) {
@@ -509,7 +523,7 @@ function renderKPIs(leads) {
   leads.forEach(l => { if (counts.hasOwnProperty(l.status)) counts[l.status]++; });
   container.innerHTML =
     `<span class="kpi">الإجمالي: ${total}</span>` +
-    STATUSES.filter(s => counts[s] > 0).map(s => `<span class="kpi">${s}: ${counts[s]}</span>`).join('');
+    STATUSES.filter(s => counts[s] > 0).map(s => `<span class="kpi">${escapeHtml(s)}: ${counts[s]}</span>`).join('');
 }
 
 function applyFilters() {
@@ -563,8 +577,11 @@ function updateClosedDealExecuted(rowNum, executed) {
     body: JSON.stringify({ action: 'updateClosedDeal', code: currentCode, rowNum, executed })
   })
     .then(r => r.json())
-    .then(() => renderReport())
-    .catch(() => {});
+    .then(data => {
+      if (data.error) return showNote('خطأ: ' + data.error, true);
+      renderReport();
+    })
+    .catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function toggleReport() {
@@ -607,7 +624,7 @@ function renderReport() {
         : names.map(name => {
             const s = stats[name];
             const rate = s.total ? Math.round((s.closed / s.total) * 100) : 0;
-            return `<div class="lead-row"><b>${name}</b><span>${s.total} رقم — ${s.closed} صفقة — ${rate}%</span></div>`;
+            return `<div class="lead-row"><b>${escapeHtml(name)}</b><span>${s.total} رقم — ${s.closed} صفقة — ${rate}%</span></div>`;
           }).join('');
 
       let detailHtml;
@@ -622,9 +639,9 @@ function renderReport() {
             (l.lastUpdated ? new Date(l.lastUpdated).toLocaleDateString('ar-EG') : '-');
           return `
             <div class="lead" style="margin-bottom:8px">
-              <div class="lead-row"><b>${l.customerName || l.phone}</b><span>الموظف: ${l.employee}</span></div>
-              <div class="lead-row"><span>الفني: ${technician}</span><span>التاريخ: ${dateShown}</span></div>
-              <div class="lead-row"><span>المنفذ: ${executed}</span></div>
+              <div class="lead-row"><b>${escapeHtml(l.customerName || l.phone)}</b><span>الموظف: ${escapeHtml(l.employee)}</span></div>
+              <div class="lead-row"><span>الفني: ${escapeHtml(technician)}</span><span>التاريخ: ${escapeHtml(dateShown)}</span></div>
+              <div class="lead-row"><span>المنفذ: ${escapeHtml(executed)}</span></div>
               <div class="lead-row">
                 <span>تم التنفيذ فعليًا؟</span>
                 <select onchange="updateClosedDealExecuted(${l.rowNum}, this.value)">
@@ -655,7 +672,7 @@ function syncTechnicianTabs() {
   if (!confirm('هل تريد تحديث وإنشاء تابات الفنيين والتحصيل لأوامر شغل يوم ' + date + '؟\n(مش بيعتمد على أي فلتر في الشيت)')) return;
   fetch(SCRIPT_URL, {
     method: 'POST',
-    body: JSON.stringify({ action: 'syncTechnicianTabs', code: currentCode, date: date })
+    body: JSON.stringify({ action: 'syncTechnicianTabs', code: currentCode, date })
   })
     .then(r => r.json())
     .then(data => {
@@ -689,9 +706,12 @@ function archiveNow() {
 function formatDateForInput(val) {
   if (!val) return '';
   try {
+    const str = String(val).trim();
+    const m = str.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (m) return m[1];
     const d = new Date(val);
     if (isNaN(d)) return '';
-    return d.toISOString().split('T')[0];
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   } catch (e) {
     return '';
   }
@@ -707,19 +727,19 @@ function renderLeads(leads) {
   leads.forEach(lead => {
     const div = document.createElement('div');
     div.className = 'lead';
-    const statusClass = 's-' + lead.status.replace(/ /g, '_');
+    const statusClass = 's-' + String(lead.status || '').replace(/ /g, '_');
     const displayDate = lead.date ? new Date(lead.date).toLocaleDateString('ar-EG') : '';
     const isExpanded = expandedRows.has(lead.rowNum);
     div.innerHTML = `
       <div class="lead-row lead-summary" onclick="toggleLeadDetails(${lead.rowNum})">
         <span>
-          <b>${lead.customerName || 'بدون اسم'}</b>
-          <span class="tag" style="margin-right:6px">📱 ${lead.phone}</span>
+          <b>${escapeHtml(lead.customerName || 'بدون اسم')}</b>
+          <span class="tag" style="margin-right:6px">📱 ${escapeHtml(lead.phone)}</span>
           ${lead.priority === 'مستعجل' ? '<span class="tag" style="background:#fee2e2;color:#991b1b">🔴</span>' : ''}
           ${(currentRole === 'admin' || currentRole === 'manager') && isStale(lead) ? '<span class="tag" style="background:#fff3cd;color:#7a5b00">⚠️</span>' : ''}
         </span>
         <span>
-          <span class="status-badge ${statusClass}">${lead.status}</span>
+          <span class="status-badge ${statusClass}">${escapeHtml(lead.status)}</span>
           <span id="arrow-${lead.rowNum}">${isExpanded ? '▴' : '▾'}</span>
         </span>
       </div>
@@ -728,13 +748,13 @@ function renderLeads(leads) {
           <a class="wa-btn" href="https://wa.me/${toWhatsAppNumber(lead.phone)}" target="_blank">فتح واتساب</a>
         </div>
         <div class="lead-row">
-          <span class="tag">📅 ${displayDate}</span>
-          <span class="tag">${lead.governorate || '-'}</span>
-          <span class="tag">${lead.department}</span>
-          <span class="tag">${lead.employee}</span>
+          <span class="tag">📅 ${escapeHtml(displayDate)}</span>
+          <span class="tag">${escapeHtml(lead.governorate || '-')}</span>
+          <span class="tag">${escapeHtml(lead.department)}</span>
+          <span class="tag">${escapeHtml(lead.employee)}</span>
         </div>
         <div class="lead-row">
-          <span class="status-badge ${statusClass}">${lead.status}</span>
+          <span class="status-badge ${statusClass}">${escapeHtml(lead.status)}</span>
           <select onchange="changeStatus(${lead.rowNum}, this.value)">
             ${STATUSES.map(s => `<option value="${s}" ${s === lead.status ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
@@ -750,19 +770,19 @@ function renderLeads(leads) {
           <label>المحافظة</label>
           <select id="dealGov-${lead.rowNum}"></select>
           <label>المنطقة</label>
-          <input type="text" id="area-${lead.rowNum}" placeholder="المنطقة بالتفصيل" value="${lead.area || ''}">
+          <input type="text" id="area-${lead.rowNum}" placeholder="المنطقة بالتفصيل" value="${escapeHtml(lead.area || '')}">
           <label>العنوان بالتفصيل</label>
-          <textarea id="address-${lead.rowNum}" rows="2" placeholder="العنوان بالتفصيل...">${lead.addressDetails || ''}</textarea>
+          <textarea id="address-${lead.rowNum}" rows="2" placeholder="العنوان بالتفصيل...">${escapeHtml(lead.addressDetails || '')}</textarea>
           <label>تفاصيل الاتفاق مع العميل</label>
-          <textarea id="agreement-${lead.rowNum}" rows="2" placeholder="اللي اتفقتوا عليه...">${lead.agreementDetails || ''}</textarea>
+          <textarea id="agreement-${lead.rowNum}" rows="2" placeholder="اللي اتفقتوا عليه...">${escapeHtml(lead.agreementDetails || '')}</textarea>
           <label>رقم موبايل 2 (اختياري)</label>
-          <input type="text" id="phone2-${lead.rowNum}" placeholder="رقم تاني للعميل" value="${lead.phone2 || ''}">
+          <input type="text" id="phone2-${lead.rowNum}" placeholder="رقم تاني للعميل" value="${escapeHtml(lead.phone2 || '')}">
           <label>تاريخ التنفيذ المتفق عليه</label>
-          <input type="date" id="execdate-${lead.rowNum}" value="${formatDateForInput(lead.executionDate)}">
+          <input type="date" id="execdate-${lead.rowNum}" value="${escapeHtml(formatDateForInput(lead.executionDate))}">
           <label>نوع الجهاز</label>
-          <input type="text" id="device-${lead.rowNum}" placeholder="نوع الجهاز" value="${lead.deviceType || ''}">
+          <input type="text" id="device-${lead.rowNum}" placeholder="نوع الجهاز" value="${escapeHtml(lead.deviceType || '')}">
           <label>السعر</label>
-          <input type="text" id="price-${lead.rowNum}" placeholder="السعر المتفق عليه" value="${lead.price || ''}">
+          <input type="text" id="price-${lead.rowNum}" placeholder="السعر المتفق عليه" value="${escapeHtml(lead.price || '')}">
           <button id="dealBtn-${lead.rowNum}" class="secondary" onclick="saveDealDetails(${lead.rowNum}, this)">حفظ تفاصيل الاتفاق</button>
         </div>` : ''}
         <div class="lead-row sub-block" style="display:block">
@@ -771,12 +791,12 @@ function renderLeads(leads) {
           <button class="secondary" onclick="saveGovernorate(${lead.rowNum})">حفظ المحافظة</button>
         </div>
         <div class="lead-row sub-block" style="display:block">
-          <textarea id="notes-${lead.rowNum}" data-status="${lead.status}" rows="2" placeholder="اكتب ملاحظة...">${lead.notes || ''}</textarea>
+          <textarea id="notes-${lead.rowNum}" data-status="${escapeHtml(lead.status)}" rows="2" placeholder="اكتب ملاحظة...">${escapeHtml(lead.notes || '')}</textarea>
           <button class="secondary" onclick="saveNotes(${lead.rowNum})">حفظ الملاحظة</button>
         </div>
         <div class="lead-row sub-block" style="display:block">
           <label style="margin-top:0">تاريخ المتابعة</label>
-          <input type="date" id="followup-${lead.rowNum}" value="${formatDateForInput(lead.followUpDate)}">
+          <input type="date" id="followup-${lead.rowNum}" value="${escapeHtml(formatDateForInput(lead.followUpDate))}">
           <button class="secondary" onclick="saveFollowUp(${lead.rowNum})">حفظ تاريخ المتابعة</button>
         </div>
         ${(currentRole === 'admin' || currentRole === 'manager') ? `
@@ -849,11 +869,15 @@ function saveGovernorate(rowNum) {
   const val = document.getElementById(`gov-${rowNum}`).value;
   fetch(SCRIPT_URL, {
     method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, governorate: val })
+    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), governorate: val })
   })
     .then(r => r.json())
-    .then(() => loadLeads())
-    .catch(() => {});
+    .then(data => {
+      if (data.error) return showNote('خطأ: ' + data.error, true);
+      showNote('تم حفظ المحافظة');
+      loadLeads();
+    })
+    .catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function populateReassignEmployees(rowNum, department, currentEmployee) {
@@ -878,17 +902,19 @@ function reassignLead(rowNum) {
   const newEmployee = document.getElementById(`reEmp-${rowNum}`).value;
   fetch(SCRIPT_URL, {
     method: 'POST',
-    body: JSON.stringify({ action: 'reassign', code: currentCode, rowNum, newDepartment, newEmployee })
+    body: JSON.stringify({ action: 'reassign', code: currentCode, rowNum, phone: getLeadPhone(rowNum), newDepartment, newEmployee })
   })
     .then(r => r.json())
-    .then(() => loadLeads())
-    .catch(() => {});
+    .then(data => {
+      if (data.error) return showNote('خطأ: ' + data.error, true);
+      showNote('تم حفظ التغيير');
+      loadLeads();
+    })
+    .catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function saveDealDetails(rowNum, btn) {
-  if (btn) {
-    if (btn.disabled) return;
-  }
+  if (btn && btn.disabled) return;
   const customerType = document.getElementById(`custType-${rowNum}`).value;
   const governorate = document.getElementById(`dealGov-${rowNum}`).value;
   const area = document.getElementById(`area-${rowNum}`).value.trim();
@@ -911,7 +937,21 @@ function saveDealDetails(rowNum, btn) {
 
   fetch(SCRIPT_URL, {
     method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, customerType, governorate, area, addressDetails, agreementDetails, phone2, executionDate, deviceType, price })
+    body: JSON.stringify({
+      action: 'updateStatus',
+      code: currentCode,
+      rowNum,
+      phone: getLeadPhone(rowNum),
+      customerType,
+      governorate,
+      area,
+      addressDetails,
+      agreementDetails,
+      phone2,
+      executionDate,
+      deviceType,
+      price
+    })
   })
     .then(r => r.json())
     .then(data => {
@@ -925,6 +965,7 @@ function saveDealDetails(rowNum, btn) {
     })
     .catch(() => {
       if (btn) { btn.disabled = false; btn.textContent = 'حفظ تفاصيل الاتفاق'; }
+      showNote('مشكلة في الاتصال أثناء حفظ الاتفاق', true);
       loadLeads();
     });
 }
@@ -935,32 +976,43 @@ function saveNotes(rowNum) {
   const notes = textarea.value;
   fetch(SCRIPT_URL, {
     method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, status, notes })
+    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), status, notes })
   })
     .then(r => r.json())
-    .then(() => loadLeads())
-    .catch(() => {});
+    .then(data => {
+      if (data.error) return showNote('خطأ: ' + data.error, true);
+      showNote('تم حفظ الملاحظة');
+      loadLeads();
+    })
+    .catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function saveFollowUp(rowNum) {
   const val = document.getElementById(`followup-${rowNum}`).value;
   fetch(SCRIPT_URL, {
     method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, followUpDate: val })
+    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), followUpDate: val })
   })
     .then(r => r.json())
-    .then(() => loadLeads())
-    .catch(() => {});
+    .then(data => {
+      if (data.error) return showNote('خطأ: ' + data.error, true);
+      showNote('تم حفظ تاريخ المتابعة');
+      loadLeads();
+    })
+    .catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function changeStatus(rowNum, newStatus) {
   fetch(SCRIPT_URL, {
     method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, status: newStatus })
+    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), status: newStatus })
   })
     .then(r => r.json())
-    .then(() => loadLeads())
-    .catch(() => {});
+    .then(data => {
+      if (data.error) return showNote('خطأ: ' + data.error, true);
+      loadLeads();
+    })
+    .catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 populateStaticLists();
