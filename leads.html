@@ -40,7 +40,7 @@
     border: 1px solid #e3e8ec; border-radius: 10px; padding: 12px; margin-bottom: 10px;
     background: #fbfdfd;
   }
-  .lead-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 4px; gap: 8px; }
+  .lead-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 4px; gap: 8px; flex-wrap: wrap; }
   .lead-row b { color: #444; }
   .status-badge {
     display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: bold;
@@ -59,11 +59,29 @@
   .hidden { display: none !important; }
   .tag { display:inline-block; background:#eef2f2; padding:2px 8px; border-radius:6px; font-size:12px; margin-right:4px;}
   .wa-btn {
-    text-decoration: none; background: #25D366; color: #fff; padding: 4px 12px;
-    border-radius: 6px; font-size: 12px; font-weight: bold; white-space: nowrap;
+    text-decoration: none; background: #25D366; color: #fff; padding: 6px 12px;
+    border-radius: 6px; font-size: 12px; font-weight: bold; white-space: nowrap; border: none; cursor: pointer; margin-top: 0; width: auto;
   }
-  .kpi-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .wa-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; width: 100%; }
+  .wa-row select { flex: 1; min-width: 170px; padding: 6px 8px; font-size: 12px; }
+  .kpi-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
   .kpi { background:#eef6f6; color:#0d6e6e; font-size:12px; font-weight:bold; padding:4px 10px; border-radius:20px; white-space: nowrap; }
+  .alert-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .alert-chip {
+    border: 1px solid #d4e2e2; background: #fff; color: #1f2d3d; border-radius: 20px;
+    padding: 5px 12px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 0; width: auto;
+  }
+  .alert-chip.active { background: #0d6e6e; color: #fff; border-color: #0d6e6e; }
+  .alert-chip.warn { border-color: #f59e0b; color: #92400e; background: #fffbeb; }
+  .alert-chip.warn.active { background: #d97706; color: #fff; border-color: #d97706; }
+  .alert-chip.danger { border-color: #ef4444; color: #991b1b; background: #fef2f2; }
+  .alert-chip.danger.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .timeline-box {
+    background: #f6f9fa; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 8px 10px; margin-bottom: 8px; max-height: 150px; overflow-y: auto;
+  }
+  .timeline-item { font-size: 12px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; line-height: 1.5; }
+  .timeline-item:last-child { border-bottom: none; }
   .filters-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
   .filters-row input, .filters-row select { margin-top: 0; }
   .admin-tools-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
@@ -172,6 +190,7 @@
     <input type="date" id="syncDate" title="تاريخ أوامر الشغل" style="flex:1;min-width:140px;margin:0">
     <button class="secondary" onclick="syncTechnicianTabs()">🔧 تحديث تابات الفنيين</button>
   </div>
+  <div id="alertBar" class="alert-bar"></div>
   <div id="kpiBar" class="kpi-bar"></div>
   <div class="filters-row">
     <input type="text" id="searchInput" placeholder="بحث برقم أو اسم..." oninput="applyFilters()" style="flex:2;min-width:160px">
@@ -196,7 +215,6 @@ const GOVERNORATES = [
   'مطروح','الأقصر','قنا','شمال سيناء','سوهاج'
 ];
 
-// Fallback فقط — يتم تحديثها تلقائيًا من تاب "الموظفين" عبر checkCode
 let DEPT_EMPLOYEES = {
   'سيلز': ['دعاء'],
   'صيانة': ['جنة', 'شهد', 'رودينا', 'ريهام']
@@ -213,12 +231,20 @@ function employeesForDept(dept) {
 
 const STATUSES = ['جديد', 'مهتم', 'متابعة', 'تم الاتفاق', 'تم التواصل', 'محافظة', 'السعر غالي', 'رفض'];
 
+const WA_TEMPLATES = [
+  { id: 'confirm', label: 'تأكيد ميعاد', text: (name) => `أهلاً ${name}، بنأكد مع حضرتك ميعاد الزيارة/المتابعة من Viva Water System. هل الميعاد مناسب؟` },
+  { id: 'quote', label: 'عرض سعر', text: (name) => `أهلاً ${name}، يسعدنا تواصلك مع Viva Water System. تحب نبعت لحضرتك تفاصيل الأجهزة والأسعار المناسبة؟` },
+  { id: 'location', label: 'طلب لوكيشن', text: (name) => `أهلاً ${name}، من فضلك ابعت لينا اللوكيشن والعنوان بالتفصيل لتحديد أقرب فني.` },
+  { id: 'followup', label: 'متابعة بعد الصيانة', text: (name) => `أهلاً ${name}، نطمن على جودة المياه والخدمة بعد الصيانة من Viva Water System، هل كل شيء تمام؟` }
+];
+
 let currentCode = '';
 let currentRole = '';
 let currentUserName = '';
 let currentDepartment = '';
 let allLeads = [];
 let expandedRows = new Set();
+let activeAlertFilter = 'all';
 
 function escapeHtml(val) {
   return String(val ?? '')
@@ -229,9 +255,48 @@ function escapeHtml(val) {
     .replace(/'/g, '&#39;');
 }
 
+function getLeadByRow(rowNum) {
+  return allLeads.find(l => l.rowNum === rowNum) || null;
+}
+
 function getLeadPhone(rowNum) {
-  const found = allLeads.find(l => l.rowNum === rowNum);
+  const found = getLeadByRow(rowNum);
   return found ? found.phone : '';
+}
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function getFollowUpState(lead) {
+  if (['تم الاتفاق', 'رفض'].indexOf(lead.status) !== -1) return 'none';
+  const key = formatDateForInput(lead.followUpDate);
+  if (!key) return 'none';
+  const today = todayKey();
+  if (key === today) return 'today';
+  if (key < today) return 'overdue';
+  return 'upcoming';
+}
+
+function setAlertFilter(mode) {
+  activeAlertFilter = mode;
+  applyFilters();
+}
+
+function renderAlertBar(baseLeads) {
+  const bar = document.getElementById('alertBar');
+  if (!bar) return;
+  const todayCount = baseLeads.filter(l => getFollowUpState(l) === 'today').length;
+  const overdueCount = baseLeads.filter(l => getFollowUpState(l) === 'overdue').length;
+  const urgentCount = baseLeads.filter(l => l.priority === 'مستعجل' && ['تم الاتفاق', 'رفض'].indexOf(l.status) === -1).length;
+
+  bar.innerHTML = `
+    <button class="alert-chip ${activeAlertFilter === 'all' ? 'active' : ''}" onclick="setAlertFilter('all')">الكل (${baseLeads.length})</button>
+    <button class="alert-chip warn ${activeAlertFilter === 'today' ? 'active' : ''}" onclick="setAlertFilter('today')">⏰ متابعة اليوم (${todayCount})</button>
+    <button class="alert-chip danger ${activeAlertFilter === 'overdue' ? 'active' : ''}" onclick="setAlertFilter('overdue')">⏳ متأخرة (${overdueCount})</button>
+    <button class="alert-chip ${activeAlertFilter === 'urgent' ? 'active' : ''}" onclick="setAlertFilter('urgent')">🔴 مستعجل (${urgentCount})</button>
+  `;
 }
 
 function populateStaticLists() {
@@ -510,8 +575,9 @@ function submitLead(force) {
   const phone = document.getElementById('newPhone').value.trim();
   const customerName = document.getElementById('newName').value.trim();
   const customerType = document.getElementById('newCustomerType').value;
-  const notes = document.getElementById('newNotes').value.trim();
-  if (!phone || !customerName || !customerType || !notes) {
+  const rawNotes = document.getElementById('newNotes').value.trim();
+  const notes = rawNotes ? appendTimelineEntry('', rawNotes, currentUserName || 'النظام') : '';
+  if (!phone || !customerName || !customerType || !rawNotes) {
     document.getElementById('addMsg').textContent = 'لازم تملي كل البيانات (رقم الواتساب، اسم العميل، نوع العميل، ملاحظات)';
     document.getElementById('addMsg').className = 'error';
     return;
@@ -606,6 +672,16 @@ function applyFilters() {
   if (employeeFilter && (currentRole === 'admin' || currentRole === 'manager')) {
     filtered = filtered.filter(l => l.employee === employeeFilter);
   }
+  renderAlertBar(filtered);
+
+  if (activeAlertFilter === 'today') {
+    filtered = filtered.filter(l => getFollowUpState(l) === 'today');
+  } else if (activeAlertFilter === 'overdue') {
+    filtered = filtered.filter(l => getFollowUpState(l) === 'overdue');
+  } else if (activeAlertFilter === 'urgent') {
+    filtered = filtered.filter(l => l.priority === 'مستعجل' && ['تم الاتفاق', 'رفض'].indexOf(l.status) === -1);
+  }
+
   if (statusFilter) {
     filtered = filtered.filter(l => l.status === statusFilter);
   }
@@ -642,6 +718,42 @@ function toWhatsAppNumber(phone) {
   let digits = String(phone || '').replace(/[^0-9]/g, '');
   if (digits.startsWith('0')) digits = '20' + digits.substring(1);
   return digits;
+}
+
+function openWhatsAppTemplate(rowNum) {
+  const lead = getLeadByRow(rowNum);
+  if (!lead) return;
+  const sel = document.getElementById(`waTpl-${rowNum}`);
+  const tplId = sel ? sel.value : '';
+  const tpl = WA_TEMPLATES.find(t => t.id === tplId);
+  const phone = toWhatsAppNumber(lead.phone);
+  if (!tpl) {
+    window.open(`https://wa.me/${phone}`, '_blank');
+    return;
+  }
+  const text = encodeURIComponent(tpl.text(lead.customerName || 'عميلنا'));
+  window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+}
+
+function formatNowStamp() {
+  const d = new Date();
+  const datePart = d.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const timePart = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  return `${datePart} ${timePart}`;
+}
+
+function appendTimelineEntry(existingNotes, entryText, author) {
+  const cleanEntry = String(entryText || '').trim();
+  if (!cleanEntry) return existingNotes || '';
+  const line = `[${formatNowStamp()} - ${author || 'مستخدم'}] ${cleanEntry}`;
+  const base = String(existingNotes || '').trim();
+  return base ? `${base}\n${line}` : line;
+}
+
+function renderNotesTimelineHtml(notesText) {
+  const lines = String(notesText || '').split('\n').map(s => s.trim()).filter(Boolean);
+  if (!lines.length) return '<div class="timeline-box"><div class="timeline-item" style="color:#888">لا توجد ملاحظات مسجلة بعد</div></div>';
+  return `<div class="timeline-box">${lines.map(line => `<div class="timeline-item">${escapeHtml(line)}</div>`).join('')}</div>`;
 }
 
 function normalizePhoneJs(phone) {
@@ -807,11 +919,14 @@ function renderLeads(leads) {
     const statusClass = 's-' + String(lead.status || '').replace(/ /g, '_');
     const displayDate = lead.date ? new Date(lead.date).toLocaleDateString('ar-EG') : '';
     const isExpanded = expandedRows.has(lead.rowNum);
+    const fuState = getFollowUpState(lead);
     div.innerHTML = `
       <div class="lead-row lead-summary" onclick="toggleLeadDetails(${lead.rowNum})">
         <span>
           <b>${escapeHtml(lead.customerName || 'بدون اسم')}</b>
           <span class="tag" style="margin-right:6px">📱 ${escapeHtml(lead.phone)}</span>
+          ${fuState === 'today' ? '<span class="tag" style="background:#fef3c7;color:#92400e">⏰ متابعة اليوم</span>' : ''}
+          ${fuState === 'overdue' ? '<span class="tag" style="background:#fee2e2;color:#991b1b">⏳ متأخرة</span>' : ''}
           ${lead.priority === 'مستعجل' ? '<span class="tag" style="background:#fee2e2;color:#991b1b">🔴</span>' : ''}
           ${(currentRole === 'admin' || currentRole === 'manager') && isStale(lead) ? '<span class="tag" style="background:#fff3cd;color:#7a5b00">⚠️</span>' : ''}
         </span>
@@ -822,7 +937,14 @@ function renderLeads(leads) {
       </div>
       <div id="details-${lead.rowNum}" class="lead-details ${isExpanded ? '' : 'hidden'}">
         <div class="lead-row">
-          <a class="wa-btn" href="https://wa.me/${toWhatsAppNumber(lead.phone)}" target="_blank">فتح واتساب</a>
+          <div class="wa-row">
+            <a class="wa-btn" href="https://wa.me/${toWhatsAppNumber(lead.phone)}" target="_blank">فتح واتساب</a>
+            <select id="waTpl-${lead.rowNum}">
+              <option value="">قالب رسالة جاهز...</option>
+              ${WA_TEMPLATES.map(t => `<option value="${t.id}">${t.label}</option>`).join('')}
+            </select>
+            <button class="wa-btn" onclick="openWhatsAppTemplate(${lead.rowNum})">إرسال قالب</button>
+          </div>
         </div>
         <div class="lead-row">
           <span class="tag">📅 ${escapeHtml(displayDate)}</span>
@@ -868,8 +990,10 @@ function renderLeads(leads) {
           <button class="secondary" onclick="saveGovernorate(${lead.rowNum})">حفظ المحافظة</button>
         </div>
         <div class="lead-row sub-block" style="display:block">
-          <textarea id="notes-${lead.rowNum}" data-status="${escapeHtml(lead.status)}" rows="2" placeholder="اكتب ملاحظة...">${escapeHtml(lead.notes || '')}</textarea>
-          <button class="secondary" onclick="saveNotes(${lead.rowNum})">حفظ الملاحظة</button>
+          <label style="margin-top:0">سجل الملاحظات الزمني</label>
+          ${renderNotesTimelineHtml(lead.notes)}
+          <textarea id="notes-${lead.rowNum}" data-status="${escapeHtml(lead.status)}" rows="2" placeholder="أضف ملاحظة جديدة..."></textarea>
+          <button class="secondary" onclick="saveNotes(${lead.rowNum})">إضافة ملاحظة للسجل</button>
         </div>
         <div class="lead-row sub-block" style="display:block">
           <label style="margin-top:0">تاريخ المتابعة</label>
@@ -1050,7 +1174,10 @@ function saveDealDetails(rowNum, btn) {
 function saveNotes(rowNum) {
   const textarea = document.getElementById(`notes-${rowNum}`);
   const status = textarea.dataset.status;
-  const notes = textarea.value;
+  const entry = textarea.value.trim();
+  if (!entry) return showNote('اكتب ملاحظة الأول', true);
+  const lead = getLeadByRow(rowNum);
+  const notes = appendTimelineEntry(lead ? lead.notes : '', entry, currentUserName || 'مستخدم');
   fetch(SCRIPT_URL, {
     method: 'POST',
     body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), status, notes })
@@ -1058,7 +1185,8 @@ function saveNotes(rowNum) {
     .then(r => r.json())
     .then(data => {
       if (data.error) return showNote('خطأ: ' + data.error, true);
-      showNote('تم حفظ الملاحظة');
+      textarea.value = '';
+      showNote('تمت إضافة الملاحظة للسجل');
       loadLeads();
     })
     .catch(() => showNote('مشكلة في الاتصال', true));
