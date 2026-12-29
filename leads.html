@@ -3,107 +3,240 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>توزيع أرقام العملاء - Vivawatersystem</title>
+<title>VIVA WATER SYSTEM — إدارة وتوزيع العملاء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --viva-navy: #0f3b7a;
+    --viva-blue: #0284c7;
+    --viva-cyan: #0ea5e9;
+    --viva-ice: #eef7fc;
+    --viva-bg: #f3f8fc;
+    --surface: #ffffff;
+    --surface-soft: #f8fbfe;
+    --ink: #0f243e;
+    --muted: #5b718a;
+    --border: #dce8f2;
+    --ring: rgba(2, 132, 199, 0.18);
+    --shadow: 0 10px 30px rgba(15, 59, 122, 0.08);
+    --shadow-sm: 0 2px 10px rgba(15, 59, 122, 0.05);
+  }
   * { box-sizing: border-box; }
   body {
-    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-    background: #f2f6f8;
+    font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 10% 0%, rgba(14, 165, 233, 0.12), transparent 38%),
+      radial-gradient(circle at 90% 10%, rgba(15, 59, 122, 0.09), transparent 42%),
+      var(--viva-bg);
     margin: 0;
-    padding: 16px;
-    color: #1f2d3d;
+    padding: 18px 14px 40px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .brand-topbar {
+    max-width: 760px;
+    margin: 0 auto 14px;
+    background: linear-gradient(120deg, var(--viva-navy) 0%, var(--viva-blue) 68%, var(--viva-cyan) 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .brand-left { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: #ffffff;
+    display: grid; place-items: center;
+    box-shadow: 0 4px 12px rgba(9, 28, 58, 0.22);
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.3px; }
+  .brand-sub { font-size: 12px; opacity: 0.9; }
+  .session-pill {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(6px);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
   }
   .card {
-    max-width: 720px;
+    max-width: 760px;
     margin: 0 auto 16px;
-    background: #fff;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
   }
-  h1 { font-size: 20px; text-align: center; color: #0d6e6e; }
-  h2 { font-size: 16px; color: #0d6e6e; margin-top: 0; }
-  label { display: block; margin: 10px 0 4px; font-size: 14px; font-weight: 600; }
+  .login-hero { text-align: center; margin-bottom: 14px; }
+  .login-logo {
+    width: 92px; height: 92px; margin: 0 auto 10px;
+    border-radius: 24px; background: var(--viva-ice);
+    border: 1px solid var(--border);
+    display: grid; place-items: center;
+    box-shadow: 0 8px 20px rgba(2, 132, 199, 0.12);
+  }
+  h1 { font-size: 21px; font-weight: 800; text-align: center; color: var(--viva-navy); margin: 0; }
+  .login-caption { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  h2 { font-size: 16px; font-weight: 800; color: var(--viva-navy); margin-top: 0; }
+  label { display: block; margin: 11px 0 5px; font-size: 13px; font-weight: 700; color: var(--ink); }
   input, select, textarea {
-    width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px;
-    font-size: 14px; background: #fafafa;
+    width: 100%; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px;
+    font-family: inherit; font-size: 14px;
+    background: var(--surface-soft); color: var(--ink);
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--viva-blue);
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--ring);
   }
   .remember-row {
-    display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: #445;
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 12px; font-size: 13px; color: var(--muted);
   }
-  .remember-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
-  .remember-row label { margin: 0; cursor: pointer; font-weight: 600; }
+  .remember-row input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; accent-color: var(--viva-blue); }
+  .remember-row label { margin: 0; cursor: pointer; font-weight: 700; color: var(--ink); }
   button {
-    margin-top: 14px; width: 100%; padding: 12px; border: none; border-radius: 8px;
-    background: #0d6e6e; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer;
+    margin-top: 14px; width: 100%; padding: 12px 16px; border: none; border-radius: 11px;
+    background: linear-gradient(135deg, var(--viva-navy) 0%, var(--viva-blue) 100%);
+    color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+    transition: transform 0.12s, filter 0.15s;
   }
-  button:hover { background: #0a5757; }
-  button:disabled { background: #b0c4de !important; cursor: not-allowed; }
-  button.secondary { background: #7a8a99; }
-  button.secondary:disabled { background: #b0c4de !important; }
-  .list-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  button:hover { filter: brightness(1.06); }
+  button:active { transform: translateY(1px); }
+  button:disabled { background: #b8cadc !important; box-shadow: none; cursor: not-allowed; }
+  button.secondary {
+    background: #eef4fa; color: var(--viva-navy); border: 1px solid var(--border); box-shadow: none;
+  }
+  button.secondary:hover { background: #e1eef9; filter: none; }
+  button.secondary:disabled { background: #eef4fa !important; color: #95a9bd; }
+  .list-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   .header-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-  .header-actions button { width: auto; margin-top: 0; padding: 7px 12px; font-size: 13px; }
+  .header-actions button { width: auto; margin-top: 0; padding: 7px 13px; font-size: 13px; border-radius: 9px; }
   .lead {
-    border: 1px solid #e3e8ec; border-radius: 10px; padding: 12px; margin-bottom: 10px;
-    background: #fbfdfd;
+    border: 1px solid var(--border); border-radius: 13px; padding: 13px 14px; margin-bottom: 10px;
+    background: linear-gradient(180deg, #ffffff 0%, #f9fcff 100%);
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .lead-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 4px; gap: 8px; flex-wrap: wrap; }
-  .lead-row b { color: #444; }
+  .lead:hover { border-color: #b7d7ee; box-shadow: 0 4px 14px rgba(15, 59, 122, 0.06); }
+  .lead-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 5px; gap: 8px; flex-wrap: wrap; }
+  .lead-row b { color: var(--viva-navy); }
   .status-badge {
-    display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: bold;
+    display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
   }
-  .s-جديد { background: #e0e7ff; color: #3730a3; }
-  .s-مهتم { background: #dbeafe; color: #1e40af; }
+  .s-جديد { background: #e0f2fe; color: #0369a1; }
+  .s-مهتم { background: #dbeafe; color: #1d4ed8; }
   .s-متابعة { background: #fef3c7; color: #92400e; }
   .s-تم_الاتفاق { background: #d1fae5; color: #065f46; }
   .s-تم_التواصل { background: #e0e7ff; color: #3730a3; }
   .s-محافظة { background: #f3e8ff; color: #6b21a8; }
-  .s-السعر_غالي { background: #ffe4d6; color: #9a3412; }
+  .s-السعر_غالي { background: #ffedd5; color: #9a3412; }
   .s-رفض { background: #fee2e2; color: #991b1b; }
-  #msg { text-align: center; font-size: 14px; margin-top: 10px; min-height: 18px; }
+  #msg { text-align: center; font-size: 13px; font-weight: 700; margin-top: 10px; min-height: 18px; }
   .error { color: #c0392b; }
-  .success { color: #1e8449; }
+  .success { color: #0f766e; }
   .hidden { display: none !important; }
-  .tag { display:inline-block; background:#eef2f2; padding:2px 8px; border-radius:6px; font-size:12px; margin-right:4px;}
+  .tag {
+    display: inline-block; background: var(--viva-ice); color: var(--viva-navy);
+    border: 1px solid #d7e8f5; padding: 2px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-right: 4px;
+  }
   .wa-btn {
-    text-decoration: none; background: #25D366; color: #fff; padding: 6px 12px;
-    border-radius: 6px; font-size: 12px; font-weight: bold; white-space: nowrap; border: none; cursor: pointer; margin-top: 0; width: auto;
+    text-decoration: none; background: #16a34a; color: #fff; padding: 7px 13px;
+    border-radius: 9px; font-size: 12px; font-weight: 700; white-space: nowrap;
+    border: none; cursor: pointer; margin-top: 0; width: auto; box-shadow: none;
   }
+  .wa-btn:hover { background: #15803d; filter: none; }
   .wa-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; width: 100%; }
-  .wa-row select { flex: 1; min-width: 170px; padding: 6px 8px; font-size: 12px; }
-  .kpi-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
-  .kpi { background:#eef6f6; color:#0d6e6e; font-size:12px; font-weight:bold; padding:4px 10px; border-radius:20px; white-space: nowrap; }
-  .alert-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
-  .alert-chip {
-    border: 1px solid #d4e2e2; background: #fff; color: #1f2d3d; border-radius: 20px;
-    padding: 5px 12px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 0; width: auto;
+  .wa-row select { flex: 1; min-width: 170px; padding: 7px 10px; font-size: 12px; }
+  .kpi-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .kpi {
+    background: var(--viva-ice); color: var(--viva-navy); border: 1px solid #cfe4f4;
+    font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; white-space: nowrap;
   }
-  .alert-chip.active { background: #0d6e6e; color: #fff; border-color: #0d6e6e; }
+  .alert-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .alert-chip {
+    border: 1px solid var(--border); background: #fff; color: var(--ink); border-radius: 999px;
+    padding: 5px 13px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 0; width: auto; box-shadow: none;
+  }
+  .alert-chip.active { background: linear-gradient(135deg, var(--viva-navy), var(--viva-blue)); color: #fff; border-color: var(--viva-blue); }
   .alert-chip.warn { border-color: #f59e0b; color: #92400e; background: #fffbeb; }
   .alert-chip.warn.active { background: #d97706; color: #fff; border-color: #d97706; }
   .alert-chip.danger { border-color: #ef4444; color: #991b1b; background: #fef2f2; }
   .alert-chip.danger.active { background: #dc2626; color: #fff; border-color: #dc2626; }
   .timeline-box {
-    background: #f6f9fa; border: 1px solid #e2e8f0; border-radius: 8px;
-    padding: 8px 10px; margin-bottom: 8px; max-height: 150px; overflow-y: auto;
+    background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 11px; margin-bottom: 8px; max-height: 150px; overflow-y: auto;
   }
-  .timeline-item { font-size: 12px; padding: 4px 0; border-bottom: 1px dashed #e2e8f0; line-height: 1.5; }
+  .timeline-item { font-size: 12px; padding: 4px 0; border-bottom: 1px dashed var(--border); line-height: 1.55; }
   .timeline-item:last-child { border-bottom: none; }
-  .filters-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .filters-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .filters-row input, .filters-row select { margin-top: 0; }
-  .admin-tools-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
-  .admin-tools-row button { flex: 1; min-width: 130px; margin-top:0; }
-  .sub-block { border-top:1px dashed #ddd; padding-top:8px; margin-top:8px; }
-  .lead-summary { cursor: pointer; padding: 2px 0; }
-  .lead-summary:hover { opacity: 0.85; }
-  .lead-details { margin-top: 8px; }
+  .admin-tools-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .admin-tools-row button { flex: 1; min-width: 130px; margin-top: 0; }
+  .sub-block { border-top: 1px dashed var(--border); padding-top: 9px; margin-top: 9px; }
+  .lead-summary { cursor: pointer; padding: 3px 2px; border-radius: 8px; }
+  .lead-summary:hover { background: rgba(14, 165, 233, 0.05); }
+  .lead-details { margin-top: 10px; }
 </style>
 </head>
 <body>
 
+<div class="brand-topbar">
+  <div class="brand-left">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="34" height="34">
+        <defs>
+          <linearGradient id="vGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="55%" stop-color="#0284c7"/>
+            <stop offset="100%" stop-color="#0f3b7a"/>
+          </linearGradient>
+        </defs>
+        <path d="M9 17 C16 32, 22 47, 30 57 C24 44, 21 30, 22 14 Z" fill="url(#vGrad)"/>
+        <path d="M55 17 C48 32, 42 47, 34 57 C40 44, 43 30, 42 14 Z" fill="#0f3b7a"/>
+        <path d="M32 6 C37 14, 41 20, 41 26 A9 9 0 0 1 23 26 C23 20, 27 14, 32 6 Z" fill="#0ea5e9"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">VIVA WATER SYSTEM</div>
+      <div class="brand-sub">نظام إدارة وتوزيع العملاء — CRM</div>
+    </div>
+  </div>
+  <div id="sessionPill" class="session-pill hidden"></div>
+</div>
+
 <div class="card" id="loginCard">
-  <h1>💧 توزيع أرقام العملاء</h1>
+  <div class="login-hero">
+    <div class="login-logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="58" height="58">
+        <defs>
+          <linearGradient id="vHeroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="55%" stop-color="#0284c7"/>
+            <stop offset="100%" stop-color="#0f3b7a"/>
+          </linearGradient>
+        </defs>
+        <path d="M9 17 C16 32, 22 47, 30 57 C24 44, 21 30, 22 14 Z" fill="url(#vHeroGrad)"/>
+        <path d="M55 17 C48 32, 42 47, 34 57 C40 44, 43 30, 42 14 Z" fill="#0f3b7a"/>
+        <path d="M32 6 C37 14, 41 20, 41 26 A9 9 0 0 1 23 26 C23 20, 27 14, 32 6 Z" fill="#0ea5e9"/>
+      </svg>
+    </div>
+    <h1>تسجيل الدخول</h1>
+    <div class="login-caption">أدخل كود الموظف للوصول إلى قائمة العملاء والمتابعات</div>
+  </div>
   <label>كود الموظف</label>
   <input type="text" id="codeInput" placeholder="أدخل كودك" autocomplete="off">
   <div class="remember-row">
@@ -120,7 +253,7 @@
     <span id="ddArrow">▾</span>
   </div>
   <div id="ddFormBody" class="hidden">
-  <p style="font-size:12px;color:#7a8a99;margin:10px 0">استخدمها لو العميل جاهز واتفقتوا معاه على طول من غير ما تعدي بيه على مراحل المتابعة العادية.</p>
+  <p style="font-size:12px;color:var(--muted);margin:10px 0">استخدمها لو العميل جاهز واتفقتوا معاه على طول من غير ما تعدي بيه على مراحل المتابعة العادية.</p>
   <label>رقم الواتساب</label>
   <input type="text" id="ddPhone" placeholder="01xxxxxxxxx">
   <label>رقم موبايل 2 (اختياري)</label>
@@ -292,11 +425,9 @@ let activeAlertFilter = 'all';
 function getSavedCode() {
   try { return (localStorage.getItem(SAVED_CODE_KEY) || '').trim(); } catch (e) { return ''; }
 }
-
 function saveCode(code) {
   try { localStorage.setItem(SAVED_CODE_KEY, code); } catch (e) {}
 }
-
 function clearSavedCode() {
   try { localStorage.removeItem(SAVED_CODE_KEY); } catch (e) {}
 }
@@ -310,14 +441,8 @@ function escapeHtml(val) {
     .replace(/'/g, '&#39;');
 }
 
-function getLeadByRow(rowNum) {
-  return allLeads.find(l => l.rowNum === rowNum) || null;
-}
-
-function getLeadPhone(rowNum) {
-  const found = getLeadByRow(rowNum);
-  return found ? found.phone : '';
-}
+function getLeadByRow(rowNum) { return allLeads.find(l => l.rowNum === rowNum) || null; }
+function getLeadPhone(rowNum) { const found = getLeadByRow(rowNum); return found ? found.phone : ''; }
 
 function todayKey() {
   const d = new Date();
@@ -333,9 +458,7 @@ function formatDateForInput(val) {
     const d = new Date(val);
     if (isNaN(d)) return '';
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  } catch (e) {
-    return '';
-  }
+  } catch (e) { return ''; }
 }
 
 function getFollowUpState(lead) {
@@ -348,10 +471,7 @@ function getFollowUpState(lead) {
   return 'upcoming';
 }
 
-function setAlertFilter(mode) {
-  activeAlertFilter = mode;
-  applyFilters();
-}
+function setAlertFilter(mode) { activeAlertFilter = mode; applyFilters(); }
 
 function renderAlertBar(baseLeads) {
   const bar = document.getElementById('alertBar');
@@ -359,7 +479,6 @@ function renderAlertBar(baseLeads) {
   const todayCount = baseLeads.filter(l => getFollowUpState(l) === 'today').length;
   const overdueCount = baseLeads.filter(l => getFollowUpState(l) === 'overdue').length;
   const urgentCount = baseLeads.filter(l => l.priority === 'مستعجل' && ['تم الاتفاق', 'رفض'].indexOf(l.status) === -1).length;
-
   bar.innerHTML = `
     <button class="alert-chip ${activeAlertFilter === 'all' ? 'active' : ''}" onclick="setAlertFilter('all')">الكل (${baseLeads.length})</button>
     <button class="alert-chip warn ${activeAlertFilter === 'today' ? 'active' : ''}" onclick="setAlertFilter('today')">⏰ متابعة اليوم (${todayCount})</button>
@@ -448,26 +567,18 @@ function populateEmployeeFilter() {
     select.value = '';
     return;
   }
-
   const prev = select.value;
   const names = new Set();
-
   if (currentRole === 'admin') {
-    Object.keys(DEPT_EMPLOYEES || {}).forEach(dept => {
-      employeesForDept(dept).forEach(n => names.add(n));
-    });
+    Object.keys(DEPT_EMPLOYEES || {}).forEach(dept => employeesForDept(dept).forEach(n => names.add(n)));
   } else if (currentRole === 'manager') {
     employeesForDept(currentDepartment).forEach(n => names.add(n));
     if (currentUserName) names.add(currentUserName);
   }
-
   allLeads.forEach(l => {
     if (!l.employee) return;
-    if (currentRole === 'admin' || l.department === currentDepartment || l.employee === currentUserName) {
-      names.add(l.employee);
-    }
+    if (currentRole === 'admin' || l.department === currentDepartment || l.employee === currentUserName) names.add(l.employee);
   });
-
   const sorted = Array.from(names).sort((a, b) => a.localeCompare(b, 'ar'));
   select.innerHTML = '<option value="">كل الموظفين</option>';
   sorted.forEach(name => {
@@ -476,12 +587,7 @@ function populateEmployeeFilter() {
     opt.textContent = name === currentUserName ? name + ' (أنا)' : name;
     select.appendChild(opt);
   });
-
-  if (prev && sorted.indexOf(prev) !== -1) {
-    select.value = prev;
-  } else {
-    select.value = '';
-  }
+  select.value = (prev && sorted.indexOf(prev) !== -1) ? prev : '';
   select.classList.remove('hidden');
 }
 
@@ -489,7 +595,6 @@ function suggestEmployee() {
   const dept = document.getElementById('newDept').value;
   const empSelect = document.getElementById('newEmployee');
   empSelect.innerHTML = '';
-
   if (currentUserName && currentRole !== 'admin' && currentRole !== 'manager') {
     const me = document.createElement('option');
     me.value = currentUserName; me.textContent = currentUserName + ' (أنا)';
@@ -497,7 +602,6 @@ function suggestEmployee() {
     empSelect.disabled = true;
     return;
   }
-
   empSelect.disabled = false;
   const auto = document.createElement('option');
   auto.value = ''; auto.textContent = '(تلقائي - توزيع متساوي)';
@@ -507,6 +611,15 @@ function suggestEmployee() {
     opt.value = name; opt.textContent = name === currentUserName ? name + ' (أنا)' : name;
     empSelect.appendChild(opt);
   });
+}
+
+function updateSessionPill() {
+  const pill = document.getElementById('sessionPill');
+  if (!pill) return;
+  if (!currentUserName) { pill.classList.add('hidden'); return; }
+  const roleLabel = currentRole === 'admin' ? 'إدارة' : (currentRole === 'manager' ? 'مدير قسم' : 'موظف');
+  pill.textContent = `${currentUserName} • ${roleLabel}`;
+  pill.classList.remove('hidden');
 }
 
 function authenticateCode(code, options) {
@@ -519,44 +632,30 @@ function authenticateCode(code, options) {
 
   if (!silentAuto && !isRefresh) setMsg('جاري التحقق...', '');
   if (btn) btn.disabled = true;
-  if (refreshBtn && isRefresh) {
-    refreshBtn.disabled = true;
-    refreshBtn.textContent = '⏳ جاري التحديث...';
-  }
+  if (refreshBtn && isRefresh) { refreshBtn.disabled = true; refreshBtn.textContent = '⏳ جاري التحديث...'; }
 
   return fetch(`${SCRIPT_URL}?action=checkCode&code=${encodeURIComponent(code)}`)
     .then(r => r.json())
     .then(data => {
       if (btn) btn.disabled = false;
-      if (refreshBtn && isRefresh) {
-        refreshBtn.disabled = false;
-        refreshBtn.textContent = '🔄 تحديث';
-      }
+      if (refreshBtn && isRefresh) { refreshBtn.disabled = false; refreshBtn.textContent = '🔄 تحديث'; }
       if (!data.valid) {
         if (silentAuto || isRefresh) clearSavedCode();
         if (!silentAuto) setMsg('كود غير صحيح', 'error');
         if (isRefresh) showNote('تعذر تحديث الجلسة، أعد إدخال الكود', true);
         return;
       }
-
       currentCode = code;
       currentRole = data.role;
       currentUserName = data.name;
       currentDepartment = data.department || '';
+      updateSessionPill();
 
-      if (remember) {
-        saveCode(code);
-      } else if (!isRefresh && !silentAuto) {
-        clearSavedCode();
-      }
+      if (remember) saveCode(code);
+      else if (!isRefresh && !silentAuto) clearSavedCode();
 
-      if (data.departments && Object.keys(data.departments).length) {
-        DEPT_EMPLOYEES = data.departments;
-        syncDeptSelects(data.departments);
-      }
-      if (data.managers) {
-        DEPT_MANAGERS = data.managers;
-      }
+      if (data.departments && Object.keys(data.departments).length) { DEPT_EMPLOYEES = data.departments; syncDeptSelects(data.departments); }
+      if (data.managers) DEPT_MANAGERS = data.managers;
 
       document.getElementById('loginCard').classList.add('hidden');
       document.getElementById('listCard').classList.remove('hidden');
@@ -590,10 +689,7 @@ function authenticateCode(code, options) {
     })
     .catch(() => {
       if (btn) btn.disabled = false;
-      if (refreshBtn && isRefresh) {
-        refreshBtn.disabled = false;
-        refreshBtn.textContent = '🔄 تحديث';
-      }
+      if (refreshBtn && isRefresh) { refreshBtn.disabled = false; refreshBtn.textContent = '🔄 تحديث'; }
       if (!silentAuto) setMsg('في مشكلة في الاتصال', 'error');
       if (isRefresh) showNote('مشكلة في الاتصال أثناء التحديث', true);
     });
@@ -602,62 +698,37 @@ function authenticateCode(code, options) {
 function login() {
   const code = document.getElementById('codeInput').value.trim();
   if (!code) return;
-  const remember = document.getElementById('rememberCode').checked;
-  authenticateCode(code, { remember });
+  authenticateCode(code, { remember: document.getElementById('rememberCode').checked });
 }
 
-function refreshApp() {
-  if (!currentCode) return;
-  authenticateCode(currentCode, { isRefresh: true });
-}
+function refreshApp() { if (currentCode) authenticateCode(currentCode, { isRefresh: true }); }
 
 function logout() {
   clearSavedCode();
-  currentCode = '';
-  currentRole = '';
-  currentUserName = '';
-  currentDepartment = '';
-  allLeads = [];
-  expandedRows.clear();
-  activeAlertFilter = 'all';
+  currentCode = ''; currentRole = ''; currentUserName = ''; currentDepartment = '';
+  allLeads = []; expandedRows.clear(); activeAlertFilter = 'all';
+  updateSessionPill();
   document.getElementById('codeInput').value = '';
   document.getElementById('rememberCode').checked = false;
   setMsg('', '');
-  document.getElementById('listCard').classList.add('hidden');
-  document.getElementById('directDealCard').classList.add('hidden');
-  document.getElementById('adminCard').classList.add('hidden');
-  document.getElementById('reportCard').classList.add('hidden');
+  ['listCard', 'directDealCard', 'adminCard', 'reportCard'].forEach(id => document.getElementById(id).classList.add('hidden'));
   document.getElementById('loginCard').classList.remove('hidden');
 }
 
-function setMsg(text, cls) {
-  const el = document.getElementById('msg');
-  el.textContent = text;
-  el.className = cls;
-}
+function setMsg(text, cls) { const el = document.getElementById('msg'); el.textContent = text; el.className = cls; }
 
 function toggleAddLeadForm() {
   const body = document.getElementById('alFormBody');
   const arrow = document.getElementById('alArrow');
-  if (body.classList.contains('hidden')) {
-    body.classList.remove('hidden');
-    arrow.textContent = '▴';
-  } else {
-    body.classList.add('hidden');
-    arrow.textContent = '▾';
-  }
+  body.classList.toggle('hidden');
+  arrow.textContent = body.classList.contains('hidden') ? '▾' : '▴';
 }
 
 function toggleDirectDealForm() {
   const body = document.getElementById('ddFormBody');
   const arrow = document.getElementById('ddArrow');
-  if (body.classList.contains('hidden')) {
-    body.classList.remove('hidden');
-    arrow.textContent = '▴';
-  } else {
-    body.classList.add('hidden');
-    arrow.textContent = '▾';
-  }
+  body.classList.toggle('hidden');
+  arrow.textContent = body.classList.contains('hidden') ? '▾' : '▴';
 }
 
 function woNote(data) {
@@ -670,10 +741,10 @@ function showNote(msg, isError) {
   if (!n) {
     n = document.createElement('div');
     n.id = 'note';
-    n.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99;max-width:92%;padding:12px 18px;border-radius:10px;color:#fff;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.25);text-align:center';
+    n.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99;max-width:92%;padding:12px 18px;border-radius:12px;color:#fff;font-size:13px;font-weight:700;box-shadow:0 6px 20px rgba(15,59,122,.28);text-align:center';
     document.body.appendChild(n);
   }
-  n.style.background = isError ? '#c0392b' : '#1e8449';
+  n.style.background = isError ? '#c0392b' : '#0f3b7a';
   n.textContent = msg;
   n.style.display = 'block';
   clearTimeout(showNote.t);
@@ -691,56 +762,27 @@ function submitDirectDeal() {
   const executionDate = document.getElementById('ddExecDate').value;
   const deviceType = document.getElementById('ddDevice').value.trim();
   const price = document.getElementById('ddPrice').value.trim();
-
-  if (!phone || !customerType || !customerName || !governorate || !area || !addressDetails ||
-      !agreementDetails || !executionDate || !deviceType || !price) {
+  if (!phone || !customerType || !customerName || !governorate || !area || !addressDetails || !agreementDetails || !executionDate || !deviceType || !price) {
     document.getElementById('ddMsg').textContent = 'لازم تملي كل البيانات (الرقم، الاسم، نوع العميل، المحافظة، المنطقة، العنوان بالتفصيل، المطلوب تنفيذه، تاريخ التنفيذ، نوع الجهاز، السعر) - رقم موبايل 2 اختياري بس';
     document.getElementById('ddMsg').className = 'error';
     return;
   }
-
   const btn = document.getElementById('ddSubmitBtn');
-  btn.disabled = true;
-  btn.textContent = 'جاري الحفظ...';
-
-  const payload = {
-    action: 'addDirectDeal',
-    code: currentCode,
-    phone,
-    phone2: document.getElementById('ddPhone2').value.trim(),
-    customerName,
-    customerType,
-    governorate,
-    area,
-    addressDetails,
-    agreementDetails,
-    executionDate,
-    deviceType,
-    price
-  };
-  if (currentRole === 'admin') {
-    payload.department = document.getElementById('ddDept').value;
-  }
+  btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+  const payload = { action: 'addDirectDeal', code: currentCode, phone, phone2: document.getElementById('ddPhone2').value.trim(), customerName, customerType, governorate, area, addressDetails, agreementDetails, executionDate, deviceType, price };
+  if (currentRole === 'admin') payload.department = document.getElementById('ddDept').value;
   fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })
     .then(r => r.json())
     .then(data => {
-      btn.disabled = false;
-      btn.textContent = 'إضافة العميل (تم الاتفاق)';
-      if (data.error) {
-        document.getElementById('ddMsg').textContent = 'حصل خطأ: ' + data.error;
-        document.getElementById('ddMsg').className = 'error';
-        return;
-      }
+      btn.disabled = false; btn.textContent = 'إضافة العميل (تم الاتفاق)';
+      if (data.error) { document.getElementById('ddMsg').textContent = 'حصل خطأ: ' + data.error; document.getElementById('ddMsg').className = 'error'; return; }
       document.getElementById('ddMsg').textContent = 'تمت إضافة العميل بنجاح' + woNote(data);
       document.getElementById('ddMsg').className = 'success';
-      ['ddPhone', 'ddPhone2', 'ddName', 'ddArea', 'ddAddress', 'ddRequirement', 'ddExecDate', 'ddDevice', 'ddPrice']
-        .forEach(id => { document.getElementById(id).value = ''; });
-      document.getElementById('ddGov').value = '';
-      document.getElementById('ddCustomerType').value = '';
+      ['ddPhone', 'ddPhone2', 'ddName', 'ddArea', 'ddAddress', 'ddRequirement', 'ddExecDate', 'ddDevice', 'ddPrice'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('ddGov').value = ''; document.getElementById('ddCustomerType').value = '';
     })
     .catch(() => {
-      btn.disabled = false;
-      btn.textContent = 'إضافة العميل (تم الاتفاق)';
+      btn.disabled = false; btn.textContent = 'إضافة العميل (تم الاتفاق)';
       document.getElementById('ddMsg').textContent = 'تعذر التأكد من الحفظ بسبب مشكلة في الاتصال، راجع الشيت قبل التكرار';
       document.getElementById('ddMsg').className = 'error';
     });
@@ -768,7 +810,6 @@ function submitLead(force) {
     document.getElementById('addMsg').className = 'error';
     return;
   }
-
   if (status === 'تم الاتفاق' && (!governorate || !area || !addressDetails || !agreementDetails || !executionDate || !deviceType || !price)) {
     document.getElementById('addMsg').textContent = 'لازم تملي كل بيانات الاتفاق (المحافظة، المنطقة، العنوان بالتفصيل، تفاصيل الاتفاق، تاريخ التنفيذ، نوع الجهاز، السعر) - رقم موبايل 2 اختياري بس';
     document.getElementById('addMsg').className = 'error';
@@ -776,66 +817,37 @@ function submitLead(force) {
   }
 
   const btn = document.getElementById('addLeadBtn');
-  if (!force) {
-    btn.disabled = true;
-    btn.textContent = 'جاري الإضافة...';
-  }
+  if (!force) { btn.disabled = true; btn.textContent = 'جاري الإضافة...'; }
 
   const payload = {
-    action: 'addLead',
-    code: currentCode,
-    phone,
-    customerName,
-    customerType,
-    department: document.getElementById('newDept').value,
-    employeeOverride: document.getElementById('newEmployee').value,
-    status,
-    governorate,
-    followUpDate: (status === 'تم الاتفاق' || status === 'رفض') ? '' : followUpDate,
-    area,
-    addressDetails,
-    agreementDetails,
-    phone2,
-    executionDate,
-    deviceType,
-    price,
-    notes,
-    priority: document.getElementById('newPriority').value,
-    confirmDuplicate: !!force
+    action: 'addLead', code: currentCode, phone, customerName, customerType,
+    department: document.getElementById('newDept').value, employeeOverride: document.getElementById('newEmployee').value,
+    status, governorate, followUpDate: (status === 'تم الاتفاق' || status === 'رفض') ? '' : followUpDate,
+    area, addressDetails, agreementDetails, phone2, executionDate, deviceType, price,
+    notes, priority: document.getElementById('newPriority').value, confirmDuplicate: !!force
   };
 
   fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })
     .then(r => r.json())
     .then(data => {
-      btn.disabled = false;
-      btn.textContent = 'إضافة الرقم';
+      btn.disabled = false; btn.textContent = 'إضافة الرقم';
       if (data.duplicate) {
         const ex = data.existingLead;
         const exDate = ex.date ? new Date(ex.date).toLocaleDateString('ar-EG') : '';
-        const proceed = confirm(
-          `الرقم ده موجود قبل كده بتاريخ ${exDate} عند ${ex.employee} (${ex.department}) - الحالة: ${ex.status}.\nتحب تضيفه تاني؟`
-        );
-        if (proceed) submitLead(true);
+        if (confirm(`الرقم ده موجود قبل كده بتاريخ ${exDate} عند ${ex.employee} (${ex.department}) - الحالة: ${ex.status}.\nتحب تضيفه تاني؟`)) submitLead(true);
         return;
       }
-      if (data.error) {
-        document.getElementById('addMsg').textContent = 'حصل خطأ: ' + data.error;
-        document.getElementById('addMsg').className = 'error';
-        return;
-      }
+      if (data.error) { document.getElementById('addMsg').textContent = 'حصل خطأ: ' + data.error; document.getElementById('addMsg').className = 'error'; return; }
       document.getElementById('addMsg').textContent = `تمت الإضافة، اتوزع على: ${data.assignedEmployee}` + woNote(data);
       document.getElementById('addMsg').className = 'success';
-      ['newPhone', 'newName', 'newNotes', 'newFollowUpDate', 'newArea', 'newAddress', 'newAgreement', 'newPhone2', 'newExecDate', 'newDevice', 'newPrice']
-        .forEach(id => { document.getElementById(id).value = ''; });
-      document.getElementById('newCustomerType').value = '';
-      document.getElementById('newGov').value = '';
+      ['newPhone', 'newName', 'newNotes', 'newFollowUpDate', 'newArea', 'newAddress', 'newAgreement', 'newPhone2', 'newExecDate', 'newDevice', 'newPrice'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('newCustomerType').value = ''; document.getElementById('newGov').value = '';
       document.getElementById('newStatus').value = 'جديد';
       toggleNewLeadExtraFields();
       loadLeads();
     })
     .catch(() => {
-      btn.disabled = false;
-      btn.textContent = 'إضافة الرقم';
+      btn.disabled = false; btn.textContent = 'إضافة الرقم';
       document.getElementById('addMsg').textContent = 'تعذر التأكد من الإضافة بسبب مشكلة في الاتصال، حدّث وتحقق قبل التكرار';
       document.getElementById('addMsg').className = 'error';
       loadLeads();
@@ -846,10 +858,7 @@ function loadLeads() {
   fetch(`${SCRIPT_URL}?action=getLeads&code=${encodeURIComponent(currentCode)}`)
     .then(r => r.json())
     .then(data => {
-      if (data.error) {
-        showNote('خطأ في تحميل الأرقام: ' + data.error, true);
-        return;
-      }
+      if (data.error) { showNote('خطأ في تحميل الأرقام: ' + data.error, true); return; }
       allLeads = data.leads || [];
       populateEmployeeFilter();
       applyFilters();
@@ -873,28 +882,13 @@ function applyFilters() {
   const statusFilter = document.getElementById('statusFilter').value;
   const employeeFilter = document.getElementById('employeeFilter').value;
   let filtered = allLeads;
-  if (employeeFilter && (currentRole === 'admin' || currentRole === 'manager')) {
-    filtered = filtered.filter(l => l.employee === employeeFilter);
-  }
+  if (employeeFilter && (currentRole === 'admin' || currentRole === 'manager')) filtered = filtered.filter(l => l.employee === employeeFilter);
   renderAlertBar(filtered);
-
-  if (activeAlertFilter === 'today') {
-    filtered = filtered.filter(l => getFollowUpState(l) === 'today');
-  } else if (activeAlertFilter === 'overdue') {
-    filtered = filtered.filter(l => getFollowUpState(l) === 'overdue');
-  } else if (activeAlertFilter === 'urgent') {
-    filtered = filtered.filter(l => l.priority === 'مستعجل' && ['تم الاتفاق', 'رفض'].indexOf(l.status) === -1);
-  }
-
-  if (statusFilter) {
-    filtered = filtered.filter(l => l.status === statusFilter);
-  }
-  if (searchTerm) {
-    filtered = filtered.filter(l =>
-      (l.phone && String(l.phone).includes(searchTerm)) ||
-      (l.customerName && String(l.customerName).includes(searchTerm))
-    );
-  }
+  if (activeAlertFilter === 'today') filtered = filtered.filter(l => getFollowUpState(l) === 'today');
+  else if (activeAlertFilter === 'overdue') filtered = filtered.filter(l => getFollowUpState(l) === 'overdue');
+  else if (activeAlertFilter === 'urgent') filtered = filtered.filter(l => l.priority === 'مستعجل' && ['تم الاتفاق', 'رفض'].indexOf(l.status) === -1);
+  if (statusFilter) filtered = filtered.filter(l => l.status === statusFilter);
+  if (searchTerm) filtered = filtered.filter(l => (l.phone && String(l.phone).includes(searchTerm)) || (l.customerName && String(l.customerName).includes(searchTerm)));
   renderKPIs(filtered);
   renderLeads(sortLeads(filtered));
 }
@@ -906,16 +900,12 @@ function sortLeads(leads) {
     withDate.sort((a, b) => formatDateForInput(a.followUpDate).localeCompare(formatDateForInput(b.followUpDate)));
     return [...withDate, ...withoutDate.slice().reverse()];
   };
-  const urgent = leads.filter(l => l.priority === 'مستعجل');
-  const normal = leads.filter(l => l.priority !== 'مستعجل');
-  return [...sortByFollowUp(urgent), ...sortByFollowUp(normal)];
+  return [...sortByFollowUp(leads.filter(l => l.priority === 'مستعجل')), ...sortByFollowUp(leads.filter(l => l.priority !== 'مستعجل'))];
 }
 
 function isStale(lead) {
-  if (['تم الاتفاق', 'رفض'].indexOf(lead.status) !== -1) return false;
-  if (!lead.lastUpdated) return false;
-  const days = (new Date() - new Date(lead.lastUpdated)) / (1000 * 60 * 60 * 24);
-  return days >= 3;
+  if (['تم الاتفاق', 'رفض'].indexOf(lead.status) !== -1 || !lead.lastUpdated) return false;
+  return (new Date() - new Date(lead.lastUpdated)) / (1000 * 60 * 60 * 24) >= 3;
 }
 
 function toWhatsAppNumber(phone) {
@@ -927,25 +917,15 @@ function toWhatsAppNumber(phone) {
 function openWhatsAppTemplate(rowNum) {
   const lead = getLeadByRow(rowNum);
   if (!lead) return;
-  const sel = document.getElementById(`waTpl-${rowNum}`);
-  const tplId = sel ? sel.value : '';
-  const tpl = WA_TEMPLATES.find(t => t.id === tplId);
+  const tpl = WA_TEMPLATES.find(t => t.id === (document.getElementById(`waTpl-${rowNum}`)?.value || ''));
   const phone = toWhatsAppNumber(lead.phone);
-  if (!tpl) {
-    window.open(`https://wa.me/${phone}`, '_blank');
-    return;
-  }
-  const text = encodeURIComponent(tpl.text(lead.customerName || 'عميلنا'));
-  window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+  window.open(tpl ? `https://wa.me/${phone}?text=${encodeURIComponent(tpl.text(lead.customerName || 'عميلنا'))}` : `https://wa.me/${phone}`, '_blank');
 }
 
 function formatNowStamp() {
   const d = new Date();
-  const datePart = d.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  const timePart = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-  return `${datePart} ${timePart}`;
+  return `${d.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric' })} ${d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`;
 }
-
 function appendTimelineEntry(existingNotes, entryText, author) {
   const cleanEntry = String(entryText || '').trim();
   if (!cleanEntry) return existingNotes || '';
@@ -953,106 +933,58 @@ function appendTimelineEntry(existingNotes, entryText, author) {
   const base = String(existingNotes || '').trim();
   return base ? `${base}\n${line}` : line;
 }
-
 function renderNotesTimelineHtml(notesText) {
   const lines = String(notesText || '').split('\n').map(s => s.trim()).filter(Boolean);
   if (!lines.length) return '<div class="timeline-box"><div class="timeline-item" style="color:#888">لا توجد ملاحظات مسجلة بعد</div></div>';
   return `<div class="timeline-box">${lines.map(line => `<div class="timeline-item">${escapeHtml(line)}</div>`).join('')}</div>`;
 }
-
-function normalizePhoneJs(phone) {
-  return String(phone || '').replace(/[^0-9]/g, '');
-}
+function normalizePhoneJs(phone) { return String(phone || '').replace(/[^0-9]/g, ''); }
 
 function updateClosedDealExecuted(rowNum, executed) {
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateClosedDeal', code: currentCode, rowNum, executed })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.error) return showNote('خطأ: ' + data.error, true);
-      renderReport();
-    })
-    .catch(() => showNote('مشكلة في الاتصال', true));
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'updateClosedDeal', code: currentCode, rowNum, executed }) })
+    .then(r => r.json()).then(d => d.error ? showNote('خطأ: ' + d.error, true) : renderReport()).catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function toggleReport() {
   const card = document.getElementById('reportCard');
-  if (card.classList.contains('hidden')) {
-    renderReport();
-    card.classList.remove('hidden');
-  } else {
-    card.classList.add('hidden');
-  }
+  if (card.classList.contains('hidden')) { renderReport(); card.classList.remove('hidden'); } else card.classList.add('hidden');
 }
 
 function renderReport() {
   document.getElementById('reportContent').innerHTML = '<p style="text-align:center;color:#888">جاري التحميل...</p>';
-
   Promise.all([
     fetch(`${SCRIPT_URL}?action=getClosedDeals&code=${encodeURIComponent(currentCode)}`).then(r => r.json()),
     fetch(`${SCRIPT_URL}?action=getWorkOrders&code=${encodeURIComponent(currentCode)}`).then(r => r.json())
-  ])
-    .then(([closedData, ordersData]) => {
-      const closedDeals = closedData.deals || [];
-      const orders = ordersData.orders || [];
-      const ordersByPhone = {};
-      orders.forEach(o => { ordersByPhone[normalizePhoneJs(o.phone1)] = o; });
-
-      const stats = {};
-      allLeads.forEach(l => {
-        if (!stats[l.employee]) stats[l.employee] = { total: 0, closed: 0 };
-        stats[l.employee].total++;
-      });
-      closedDeals.forEach(l => {
-        if (!stats[l.employee]) stats[l.employee] = { total: 0, closed: 0 };
-        stats[l.employee].total++;
-        if (l.executed !== 'لا') stats[l.employee].closed++;
-      });
-
-      const names = Object.keys(stats);
-      const summaryHtml = names.length === 0
-        ? '<p style="text-align:center;color:#888">مفيش بيانات لسه</p>'
-        : names.map(name => {
-            const s = stats[name];
-            const rate = s.total ? Math.round((s.closed / s.total) * 100) : 0;
-            return `<div class="lead-row"><b>${escapeHtml(name)}</b><span>${s.total} رقم — ${s.closed} صفقة — ${rate}%</span></div>`;
-          }).join('');
-
-      let detailHtml;
-      if (closedDeals.length === 0) {
-        detailHtml = '<p style="text-align:center;color:#888">مفيش صفقات مقفولة لسه</p>';
-      } else {
-        detailHtml = closedDeals.map(l => {
-          const order = ordersByPhone[normalizePhoneJs(l.phone)];
-          const technician = order && order.technician ? order.technician : 'لسه ملحددش';
-          const executed = [l.agreementDetails, l.deviceType].filter(Boolean).join(' — ') || '-';
-          const dateShown = l.executionDate ? formatDateForInput(l.executionDate) :
-            (l.lastUpdated ? new Date(l.lastUpdated).toLocaleDateString('ar-EG') : '-');
-          return `
-            <div class="lead" style="margin-bottom:8px">
-              <div class="lead-row"><b>${escapeHtml(l.customerName || l.phone)}</b><span>الموظف: ${escapeHtml(l.employee)}</span></div>
-              <div class="lead-row"><span>الفني: ${escapeHtml(technician)}</span><span>التاريخ: ${escapeHtml(dateShown)}</span></div>
-              <div class="lead-row"><span>المنفذ: ${escapeHtml(executed)}</span></div>
-              <div class="lead-row">
-                <span>تم التنفيذ فعليًا؟</span>
-                <select onchange="updateClosedDealExecuted(${l.rowNum}, this.value)">
-                  <option value="نعم" ${l.executed !== 'لا' ? 'selected' : ''}>نعم — تُحسب العمولة</option>
-                  <option value="لا" ${l.executed === 'لا' ? 'selected' : ''}>لا — متتحسبش العمولة</option>
-                </select>
-              </div>
-            </div>`;
-        }).join('');
-      }
-
-      document.getElementById('reportContent').innerHTML =
-        `<h2 style="font-size:14px">ملخص لكل موظف</h2>${summaryHtml}` +
-        `<h2 style="font-size:14px;margin-top:16px">تفاصيل الصفقات المنفذة</h2>${detailHtml}`;
-    })
-    .catch(() => {
-      document.getElementById('reportContent').innerHTML = '<p style="text-align:center;color:#c0392b">تعذر تحميل التقرير</p>';
-    });
+  ]).then(([closedData, ordersData]) => {
+    const closedDeals = closedData.deals || [];
+    const ordersByPhone = {};
+    (ordersData.orders || []).forEach(o => { ordersByPhone[normalizePhoneJs(o.phone1)] = o; });
+    const stats = {};
+    allLeads.forEach(l => { if (!stats[l.employee]) stats[l.employee] = { total: 0, closed: 0 }; stats[l.employee].total++; });
+    closedDeals.forEach(l => { if (!stats[l.employee]) stats[l.employee] = { total: 0, closed: 0 }; stats[l.employee].total++; if (l.executed !== 'لا') stats[l.employee].closed++; });
+    const names = Object.keys(stats);
+    const summaryHtml = names.length === 0 ? '<p style="text-align:center;color:#888">مفيش بيانات لسه</p>' :
+      names.map(name => `<div class="lead-row"><b>${escapeHtml(name)}</b><span>${stats[name].total} رقم — ${stats[name].closed} صفقة — ${stats[name].total ? Math.round((stats[name].closed / stats[name].total) * 100) : 0}%</span></div>`).join('');
+    const detailHtml = closedDeals.length === 0 ? '<p style="text-align:center;color:#888">مفيش صفقات مقفولة لسه</p>' :
+      closedDeals.map(l => {
+        const order = ordersByPhone[normalizePhoneJs(l.phone)];
+        const technician = order && order.technician ? order.technician : 'لسه ملحددش';
+        const executed = [l.agreementDetails, l.deviceType].filter(Boolean).join(' — ') || '-';
+        const dateShown = l.executionDate ? formatDateForInput(l.executionDate) : (l.lastUpdated ? new Date(l.lastUpdated).toLocaleDateString('ar-EG') : '-');
+        return `<div class="lead" style="margin-bottom:8px">
+          <div class="lead-row"><b>${escapeHtml(l.customerName || l.phone)}</b><span>الموظف: ${escapeHtml(l.employee)}</span></div>
+          <div class="lead-row"><span>الفني: ${escapeHtml(technician)}</span><span>التاريخ: ${escapeHtml(dateShown)}</span></div>
+          <div class="lead-row"><span>المنفذ: ${escapeHtml(executed)}</span></div>
+          <div class="lead-row"><span>تم التنفيذ فعليًا؟</span>
+            <select onchange="updateClosedDealExecuted(${l.rowNum}, this.value)">
+              <option value="نعم" ${l.executed !== 'لا' ? 'selected' : ''}>نعم — تُحسب العمولة</option>
+              <option value="لا" ${l.executed === 'لا' ? 'selected' : ''}>لا — متتحسبش العمولة</option>
+            </select>
+          </div>
+        </div>`;
+      }).join('');
+    document.getElementById('reportContent').innerHTML = `<h2 style="font-size:14px">ملخص لكل موظف</h2>${summaryHtml}<h2 style="font-size:14px;margin-top:16px">تفاصيل الصفقات المنفذة</h2>${detailHtml}`;
+  }).catch(() => { document.getElementById('reportContent').innerHTML = '<p style="text-align:center;color:#c0392b">تعذر تحميل التقرير</p>'; });
 }
 
 function localDateStr() {
@@ -1063,46 +995,22 @@ function localDateStr() {
 function syncTechnicianTabs() {
   const date = document.getElementById('syncDate').value || localDateStr();
   if (!confirm('هل تريد تحديث وإنشاء تابات الفنيين والتحصيل لأوامر شغل يوم ' + date + '؟\n(مش بيعتمد على أي فلتر في الشيت)')) return;
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'syncTechnicianTabs', code: currentCode, date })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.success) {
-        alert(`تم تحديث تابات الفنيين والتحصيل لأوامر يوم ${date} (${data.count} أمر شغل)`);
-      } else {
-        alert('حصل خطأ: ' + (data.error || 'غير معروف'));
-      }
-    })
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'syncTechnicianTabs', code: currentCode, date }) })
+    .then(r => r.json()).then(d => d.success ? alert(`تم تحديث تابات الفنيين والتحصيل لأوامر يوم ${date} (${d.count} أمر شغل)`) : alert('حصل خطأ: ' + (d.error || 'غير معروف')))
     .catch(() => alert('في مشكلة في الاتصال بالسيرفر'));
 }
 
 function archiveNow() {
   if (!confirm('هيتم نقل الأرقام "تم الاتفاق" أو "رفض" الأقدم من 30 يوم لتبويب الأرشيف. تحب تكمل؟')) return;
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'archiveNow', code: currentCode })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.success) {
-        alert(`تم أرشفة ${data.archivedCount} رقم`);
-        loadLeads();
-      } else {
-        alert('حصل خطأ: ' + (data.error || 'غير معروف'));
-      }
-    })
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'archiveNow', code: currentCode }) })
+    .then(r => r.json()).then(d => { if (d.success) { alert(`تم أرشفة ${d.archivedCount} رقم`); loadLeads(); } else alert('حصل خطأ: ' + (d.error || 'غير معروف')); })
     .catch(() => alert('في مشكلة في الاتصال'));
 }
 
 function renderLeads(leads) {
   const container = document.getElementById('leadsList');
   container.innerHTML = '';
-  if (leads.length === 0) {
-    container.innerHTML = '<p style="text-align:center;color:#888">مفيش أرقام تطابق البحث</p>';
-    return;
-  }
+  if (leads.length === 0) { container.innerHTML = '<p style="text-align:center;color:#888">مفيش أرقام تطابق البحث</p>'; return; }
   leads.forEach(lead => {
     const div = document.createElement('div');
     div.className = 'lead';
@@ -1116,10 +1024,10 @@ function renderLeads(leads) {
         <span>
           <b>${escapeHtml(lead.customerName || 'بدون اسم')}</b>
           <span class="tag" style="margin-right:6px">📱 ${escapeHtml(lead.phone)}</span>
-          ${fuState === 'today' ? '<span class="tag" style="background:#fef3c7;color:#92400e">⏰ متابعة اليوم</span>' : ''}
-          ${fuState === 'overdue' ? '<span class="tag" style="background:#fee2e2;color:#991b1b">⏳ متأخرة</span>' : ''}
-          ${currentPriority === 'مستعجل' ? '<span class="tag" style="background:#fee2e2;color:#991b1b">🔴</span>' : ''}
-          ${(currentRole === 'admin' || currentRole === 'manager') && isStale(lead) ? '<span class="tag" style="background:#fff3cd;color:#7a5b00">⚠️</span>' : ''}
+          ${fuState === 'today' ? '<span class="tag" style="background:#fef3c7;color:#92400e;border-color:#fde68a">⏰ متابعة اليوم</span>' : ''}
+          ${fuState === 'overdue' ? '<span class="tag" style="background:#fee2e2;color:#991b1b;border-color:#fecaca">⏳ متأخرة</span>' : ''}
+          ${currentPriority === 'مستعجل' ? '<span class="tag" style="background:#fee2e2;color:#991b1b;border-color:#fecaca">🔴</span>' : ''}
+          ${(currentRole === 'admin' || currentRole === 'manager') && isStale(lead) ? '<span class="tag" style="background:#fff3cd;color:#7a5b00;border-color:#ffe69c">⚠️</span>' : ''}
         </span>
         <span>
           <span class="status-badge ${statusClass}">${escapeHtml(lead.status)}</span>
@@ -1127,16 +1035,11 @@ function renderLeads(leads) {
         </span>
       </div>
       <div id="details-${lead.rowNum}" class="lead-details ${isExpanded ? '' : 'hidden'}">
-        <div class="lead-row">
-          <div class="wa-row">
-            <a class="wa-btn" href="https://wa.me/${toWhatsAppNumber(lead.phone)}" target="_blank">فتح واتساب</a>
-            <select id="waTpl-${lead.rowNum}">
-              <option value="">قالب رسالة جاهز...</option>
-              ${WA_TEMPLATES.map(t => `<option value="${t.id}">${t.label}</option>`).join('')}
-            </select>
-            <button class="wa-btn" onclick="openWhatsAppTemplate(${lead.rowNum})">إرسال قالب</button>
-          </div>
-        </div>
+        <div class="lead-row"><div class="wa-row">
+          <a class="wa-btn" href="https://wa.me/${toWhatsAppNumber(lead.phone)}" target="_blank">فتح واتساب</a>
+          <select id="waTpl-${lead.rowNum}"><option value="">قالب رسالة جاهز...</option>${WA_TEMPLATES.map(t => `<option value="${t.id}">${t.label}</option>`).join('')}</select>
+          <button class="wa-btn" onclick="openWhatsAppTemplate(${lead.rowNum})">إرسال قالب</button>
+        </div></div>
         <div class="lead-row">
           <span class="tag">📅 ${escapeHtml(displayDate)}</span>
           <span class="tag">${escapeHtml(lead.governorate || '-')}</span>
@@ -1145,52 +1048,33 @@ function renderLeads(leads) {
         </div>
         <div class="lead-row">
           <span class="status-badge ${statusClass}">${escapeHtml(lead.status)}</span>
-          <select onchange="changeStatus(${lead.rowNum}, this.value)">
-            ${STATUSES.map(s => `<option value="${s}" ${s === lead.status ? 'selected' : ''}>${s}</option>`).join('')}
-          </select>
+          <select onchange="changeStatus(${lead.rowNum}, this.value)">${STATUSES.map(s => `<option value="${s}" ${s === lead.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
         </div>
         <div class="lead-row sub-block" style="display:block">
           <label style="margin-top:0">الأولوية</label>
-          <select id="priority-${lead.rowNum}">
-            <option value="عادي" ${currentPriority === 'عادي' ? 'selected' : ''}>عادي</option>
-            <option value="مستعجل" ${currentPriority === 'مستعجل' ? 'selected' : ''}>مستعجل</option>
-          </select>
+          <select id="priority-${lead.rowNum}"><option value="عادي" ${currentPriority === 'عادي' ? 'selected' : ''}>عادي</option><option value="مستعجل" ${currentPriority === 'مستعجل' ? 'selected' : ''}>مستعجل</option></select>
           <button class="secondary" onclick="savePriority(${lead.rowNum})">حفظ الأولوية</button>
         </div>
         ${lead.status === 'تم الاتفاق' ? `
         <div class="lead-row sub-block" style="display:block">
           <label style="margin-top:0">نوع العميل</label>
-          <select id="custType-${lead.rowNum}">
-            <option value="">— اختر —</option>
-            <option value="شركة" ${lead.customerType === 'شركة' ? 'selected' : ''}>شركة</option>
-            <option value="خارجي" ${lead.customerType === 'خارجي' ? 'selected' : ''}>خارجي</option>
-          </select>
-          <label>المحافظة</label>
-          <select id="dealGov-${lead.rowNum}"></select>
-          <label>المنطقة</label>
-          <input type="text" id="area-${lead.rowNum}" placeholder="المنطقة بالتفصيل" value="${escapeHtml(lead.area || '')}">
-          <label>العنوان بالتفصيل</label>
-          <textarea id="address-${lead.rowNum}" rows="2" placeholder="العنوان بالتفصيل...">${escapeHtml(lead.addressDetails || '')}</textarea>
-          <label>تفاصيل الاتفاق مع العميل</label>
-          <textarea id="agreement-${lead.rowNum}" rows="2" placeholder="اللي اتفقتوا عليه...">${escapeHtml(lead.agreementDetails || '')}</textarea>
-          <label>رقم موبايل 2 (اختياري)</label>
-          <input type="text" id="phone2-${lead.rowNum}" placeholder="رقم تاني للعميل" value="${escapeHtml(lead.phone2 || '')}">
-          <label>تاريخ التنفيذ المتفق عليه</label>
-          <input type="date" id="execdate-${lead.rowNum}" value="${escapeHtml(formatDateForInput(lead.executionDate))}">
-          <label>نوع الجهاز</label>
-          <input type="text" id="device-${lead.rowNum}" placeholder="نوع الجهاز" value="${escapeHtml(lead.deviceType || '')}">
-          <label>السعر</label>
-          <input type="text" id="price-${lead.rowNum}" placeholder="السعر المتفق عليه" value="${escapeHtml(lead.price || '')}">
+          <select id="custType-${lead.rowNum}"><option value="">— اختر —</option><option value="شركة" ${lead.customerType === 'شركة' ? 'selected' : ''}>شركة</option><option value="خارجي" ${lead.customerType === 'خارجي' ? 'selected' : ''}>خارجي</option></select>
+          <label>المحافظة</label><select id="dealGov-${lead.rowNum}"></select>
+          <label>المنطقة</label><input type="text" id="area-${lead.rowNum}" value="${escapeHtml(lead.area || '')}">
+          <label>العنوان بالتفصيل</label><textarea id="address-${lead.rowNum}" rows="2">${escapeHtml(lead.addressDetails || '')}</textarea>
+          <label>تفاصيل الاتفاق مع العميل</label><textarea id="agreement-${lead.rowNum}" rows="2">${escapeHtml(lead.agreementDetails || '')}</textarea>
+          <label>رقم موبايل 2 (اختياري)</label><input type="text" id="phone2-${lead.rowNum}" value="${escapeHtml(lead.phone2 || '')}">
+          <label>تاريخ التنفيذ المتفق عليه</label><input type="date" id="execdate-${lead.rowNum}" value="${escapeHtml(formatDateForInput(lead.executionDate))}">
+          <label>نوع الجهاز</label><input type="text" id="device-${lead.rowNum}" value="${escapeHtml(lead.deviceType || '')}">
+          <label>السعر</label><input type="text" id="price-${lead.rowNum}" value="${escapeHtml(lead.price || '')}">
           <button id="dealBtn-${lead.rowNum}" class="secondary" onclick="saveDealDetails(${lead.rowNum}, this)">حفظ تفاصيل الاتفاق</button>
         </div>` : ''}
         <div class="lead-row sub-block" style="display:block">
-          <label style="margin-top:0">المحافظة</label>
-          <select id="gov-${lead.rowNum}"></select>
+          <label style="margin-top:0">المحافظة</label><select id="gov-${lead.rowNum}"></select>
           <button class="secondary" onclick="saveGovernorate(${lead.rowNum})">حفظ المحافظة</button>
         </div>
         <div class="lead-row sub-block" style="display:block">
-          <label style="margin-top:0">سجل الملاحظات الزمني</label>
-          ${renderNotesTimelineHtml(lead.notes)}
+          <label style="margin-top:0">سجل الملاحظات الزمني</label>${renderNotesTimelineHtml(lead.notes)}
           <textarea id="notes-${lead.rowNum}" data-status="${escapeHtml(lead.status)}" rows="2" placeholder="أضف ملاحظة جديدة..."></textarea>
           <button class="secondary" onclick="saveNotes(${lead.rowNum})">إضافة ملاحظة للسجل</button>
         </div>
@@ -1209,16 +1093,11 @@ function renderLeads(leads) {
           <select id="reEmp-${lead.rowNum}"></select>
           <button class="secondary" onclick="reassignLead(${lead.rowNum})">حفظ التغيير</button>
         </div>` : ''}
-      </div>
-    `;
+      </div>`;
     container.appendChild(div);
     populateGovernorateSelect(lead.rowNum, lead.governorate);
-    if (lead.status === 'تم الاتفاق') {
-      populateDealGovSelect(lead.rowNum, lead.governorate);
-    }
-    if (currentRole === 'admin' || currentRole === 'manager') {
-      populateReassignEmployees(lead.rowNum, lead.department, lead.employee);
-    }
+    if (lead.status === 'تم الاتفاق') populateDealGovSelect(lead.rowNum, lead.governorate);
+    if (currentRole === 'admin' || currentRole === 'manager') populateReassignEmployees(lead.rowNum, lead.department, lead.employee);
   });
 }
 
@@ -1226,75 +1105,36 @@ function toggleLeadDetails(rowNum) {
   const details = document.getElementById(`details-${rowNum}`);
   const arrow = document.getElementById(`arrow-${rowNum}`);
   if (!details) return;
-  if (details.classList.contains('hidden')) {
-    details.classList.remove('hidden');
-    expandedRows.add(rowNum);
-    if (arrow) arrow.textContent = '▴';
-  } else {
-    details.classList.add('hidden');
-    expandedRows.delete(rowNum);
-    if (arrow) arrow.textContent = '▾';
-  }
+  details.classList.toggle('hidden');
+  const open = !details.classList.contains('hidden');
+  if (open) expandedRows.add(rowNum); else expandedRows.delete(rowNum);
+  if (arrow) arrow.textContent = open ? '▴' : '▾';
 }
 
-function populateDealGovSelect(rowNum, currentGov) {
-  const govSelect = document.getElementById(`dealGov-${rowNum}`);
-  if (!govSelect) return;
-  const emptyOpt = document.createElement('option');
-  emptyOpt.value = ''; emptyOpt.textContent = '— اختر —';
-  govSelect.appendChild(emptyOpt);
+function populateGovList(selectId, currentGov) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— اختر —</option>';
   GOVERNORATES.forEach(g => {
     const opt = document.createElement('option');
     opt.value = g; opt.textContent = g;
     if (g === currentGov) opt.selected = true;
-    govSelect.appendChild(opt);
+    sel.appendChild(opt);
   });
 }
-
-function populateGovernorateSelect(rowNum, currentGov) {
-  const govSelect = document.getElementById(`gov-${rowNum}`);
-  if (!govSelect) return;
-  const emptyOpt = document.createElement('option');
-  emptyOpt.value = ''; emptyOpt.textContent = '— اختر —';
-  govSelect.appendChild(emptyOpt);
-  GOVERNORATES.forEach(g => {
-    const opt = document.createElement('option');
-    opt.value = g; opt.textContent = g;
-    if (g === currentGov) opt.selected = true;
-    govSelect.appendChild(opt);
-  });
-}
+function populateDealGovSelect(rowNum, currentGov) { populateGovList(`dealGov-${rowNum}`, currentGov); }
+function populateGovernorateSelect(rowNum, currentGov) { populateGovList(`gov-${rowNum}`, currentGov); }
 
 function savePriority(rowNum) {
   const sel = document.getElementById(`priority-${rowNum}`);
   if (!sel) return;
-  const priority = sel.value === 'مستعجل' ? 'مستعجل' : 'عادي';
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), priority })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.error) return showNote('خطأ: ' + data.error, true);
-      showNote('تم حفظ الأولوية');
-      loadLeads();
-    })
-    .catch(() => showNote('مشكلة في الاتصال', true));
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), priority: sel.value === 'مستعجل' ? 'مستعجل' : 'عادي' }) })
+    .then(r => r.json()).then(d => d.error ? showNote('خطأ: ' + d.error, true) : (showNote('تم حفظ الأولوية'), loadLeads())).catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function saveGovernorate(rowNum) {
-  const val = document.getElementById(`gov-${rowNum}`).value;
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), governorate: val })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.error) return showNote('خطأ: ' + data.error, true);
-      showNote('تم حفظ المحافظة');
-      loadLeads();
-    })
-    .catch(() => showNote('مشكلة في الاتصال', true));
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), governorate: document.getElementById(`gov-${rowNum}`).value }) })
+    .then(r => r.json()).then(d => d.error ? showNote('خطأ: ' + d.error, true) : (showNote('تم حفظ المحافظة'), loadLeads())).catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function populateReassignEmployees(rowNum, department, currentEmployee) {
@@ -1308,26 +1148,11 @@ function populateReassignEmployees(rowNum, department, currentEmployee) {
     empSelect.appendChild(opt);
   });
 }
-
-function updateReassignEmployees(rowNum) {
-  const dept = document.getElementById(`reDept-${rowNum}`).value;
-  populateReassignEmployees(rowNum, dept, null);
-}
+function updateReassignEmployees(rowNum) { populateReassignEmployees(rowNum, document.getElementById(`reDept-${rowNum}`).value, null); }
 
 function reassignLead(rowNum) {
-  const newDepartment = document.getElementById(`reDept-${rowNum}`).value;
-  const newEmployee = document.getElementById(`reEmp-${rowNum}`).value;
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'reassign', code: currentCode, rowNum, phone: getLeadPhone(rowNum), newDepartment, newEmployee })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.error) return showNote('خطأ: ' + data.error, true);
-      showNote('تم حفظ التغيير');
-      loadLeads();
-    })
-    .catch(() => showNote('مشكلة في الاتصال', true));
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'reassign', code: currentCode, rowNum, phone: getLeadPhone(rowNum), newDepartment: document.getElementById(`reDept-${rowNum}`).value, newEmployee: document.getElementById(`reEmp-${rowNum}`).value }) })
+    .then(r => r.json()).then(d => d.error ? showNote('خطأ: ' + d.error, true) : (showNote('تم حفظ التغيير'), loadLeads())).catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function saveDealDetails(rowNum, btn) {
@@ -1341,99 +1166,39 @@ function saveDealDetails(rowNum, btn) {
   const executionDate = document.getElementById(`execdate-${rowNum}`).value;
   const deviceType = document.getElementById(`device-${rowNum}`).value.trim();
   const price = document.getElementById(`price-${rowNum}`).value.trim();
-
   if (!customerType || !governorate || !area || !addressDetails || !agreementDetails || !executionDate || !deviceType || !price) {
     alert('لازم تملي كل بيانات الاتفاق (نوع العميل، المحافظة، المنطقة، العنوان بالتفصيل، المطلوب تنفيذه، تاريخ التنفيذ، نوع الجهاز، السعر) - رقم موبايل 2 اختياري بس');
     return;
   }
-
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'جاري الحفظ...';
-  }
-
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({
-      action: 'updateStatus',
-      code: currentCode,
-      rowNum,
-      phone: getLeadPhone(rowNum),
-      customerType,
-      governorate,
-      area,
-      addressDetails,
-      agreementDetails,
-      phone2,
-      executionDate,
-      deviceType,
-      price
-    })
-  })
+  if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), customerType, governorate, area, addressDetails, agreementDetails, phone2, executionDate, deviceType, price }) })
     .then(r => r.json())
-    .then(data => {
-      if (data.error) {
-        alert('حصل خطأ: ' + data.error);
-        if (btn) { btn.disabled = false; btn.textContent = 'حفظ تفاصيل الاتفاق'; }
-        return;
-      }
-      if (data.workOrderRow) showNote('تم حفظ الصفقة' + woNote(data));
+    .then(d => {
+      if (d.error) { alert('حصل خطأ: ' + d.error); if (btn) { btn.disabled = false; btn.textContent = 'حفظ تفاصيل الاتفاق'; } return; }
+      if (d.workOrderRow) showNote('تم حفظ الصفقة' + woNote(d));
       loadLeads();
     })
-    .catch(() => {
-      if (btn) { btn.disabled = false; btn.textContent = 'حفظ تفاصيل الاتفاق'; }
-      showNote('مشكلة في الاتصال أثناء حفظ الاتفاق', true);
-      loadLeads();
-    });
+    .catch(() => { if (btn) { btn.disabled = false; btn.textContent = 'حفظ تفاصيل الاتفاق'; } showNote('مشكلة في الاتصال أثناء حفظ الاتفاق', true); loadLeads(); });
 }
 
 function saveNotes(rowNum) {
   const textarea = document.getElementById(`notes-${rowNum}`);
-  const status = textarea.dataset.status;
   const entry = textarea.value.trim();
   if (!entry) return showNote('اكتب ملاحظة الأول', true);
   const lead = getLeadByRow(rowNum);
   const notes = appendTimelineEntry(lead ? lead.notes : '', entry, currentUserName || 'مستخدم');
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), status, notes })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.error) return showNote('خطأ: ' + data.error, true);
-      textarea.value = '';
-      showNote('تمت إضافة الملاحظة للسجل');
-      loadLeads();
-    })
-    .catch(() => showNote('مشكلة في الاتصال', true));
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), status: textarea.dataset.status, notes }) })
+    .then(r => r.json()).then(d => d.error ? showNote('خطأ: ' + d.error, true) : (textarea.value = '', showNote('تمت إضافة الملاحظة للسجل'), loadLeads())).catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function saveFollowUp(rowNum) {
-  const val = document.getElementById(`followup-${rowNum}`).value;
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), followUpDate: val })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.error) return showNote('خطأ: ' + data.error, true);
-      showNote('تم حفظ تاريخ المتابعة');
-      loadLeads();
-    })
-    .catch(() => showNote('مشكلة في الاتصال', true));
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), followUpDate: document.getElementById(`followup-${rowNum}`).value }) })
+    .then(r => r.json()).then(d => d.error ? showNote('خطأ: ' + d.error, true) : (showNote('تم حفظ تاريخ المتابعة'), loadLeads())).catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function changeStatus(rowNum, newStatus) {
-  fetch(SCRIPT_URL, {
-    method: 'POST',
-    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), status: newStatus })
-  })
-    .then(r => r.json())
-    .then(data => {
-      if (data.error) return showNote('خطأ: ' + data.error, true);
-      loadLeads();
-    })
-    .catch(() => showNote('مشكلة في الاتصال', true));
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), status: newStatus }) })
+    .then(r => r.json()).then(d => d.error ? showNote('خطأ: ' + d.error, true) : loadLeads()).catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 populateStaticLists();
