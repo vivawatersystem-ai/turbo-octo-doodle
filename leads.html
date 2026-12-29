@@ -64,7 +64,7 @@
   }
   .kpi-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
   .kpi { background:#eef6f6; color:#0d6e6e; font-size:12px; font-weight:bold; padding:4px 10px; border-radius:20px; white-space: nowrap; }
-  .filters-row { display:flex; gap:8px; margin-bottom:12px; }
+  .filters-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
   .filters-row input, .filters-row select { margin-top: 0; }
   .admin-tools-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
   .admin-tools-row button { flex: 1; min-width: 130px; margin-top:0; }
@@ -174,8 +174,9 @@
   </div>
   <div id="kpiBar" class="kpi-bar"></div>
   <div class="filters-row">
-    <input type="text" id="searchInput" placeholder="بحث برقم أو اسم..." oninput="applyFilters()" style="flex:2">
-    <select id="statusFilter" onchange="applyFilters()" style="flex:1"></select>
+    <input type="text" id="searchInput" placeholder="بحث برقم أو اسم..." oninput="applyFilters()" style="flex:2;min-width:160px">
+    <select id="statusFilter" onchange="applyFilters()" style="flex:1;min-width:130px"></select>
+    <select id="employeeFilter" class="hidden" onchange="applyFilters()" style="flex:1;min-width:140px"></select>
   </div>
   <div id="leadsList"></div>
 </div>
@@ -274,6 +275,51 @@ function syncDeptSelects(departments) {
   });
 }
 
+function populateEmployeeFilter() {
+  const select = document.getElementById('employeeFilter');
+  if (!select) return;
+  if (currentRole !== 'admin' && currentRole !== 'manager') {
+    select.classList.add('hidden');
+    select.value = '';
+    return;
+  }
+
+  const prev = select.value;
+  const names = new Set();
+
+  if (currentRole === 'admin') {
+    Object.keys(DEPT_EMPLOYEES || {}).forEach(dept => {
+      employeesForDept(dept).forEach(n => names.add(n));
+    });
+  } else if (currentRole === 'manager') {
+    employeesForDept(currentDepartment).forEach(n => names.add(n));
+    if (currentUserName) names.add(currentUserName);
+  }
+
+  allLeads.forEach(l => {
+    if (!l.employee) return;
+    if (currentRole === 'admin' || l.department === currentDepartment || l.employee === currentUserName) {
+      names.add(l.employee);
+    }
+  });
+
+  const sorted = Array.from(names).sort((a, b) => a.localeCompare(b, 'ar'));
+  select.innerHTML = '<option value="">كل الموظفين</option>';
+  sorted.forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name === currentUserName ? name + ' (أنا)' : name;
+    select.appendChild(opt);
+  });
+
+  if (prev && sorted.indexOf(prev) !== -1) {
+    select.value = prev;
+  } else {
+    select.value = '';
+  }
+  select.classList.remove('hidden');
+}
+
 function suggestEmployee() {
   const dept = document.getElementById('newDept').value;
   const empSelect = document.getElementById('newEmployee');
@@ -337,6 +383,7 @@ function login() {
         deptSelect.value = currentDepartment;
         deptSelect.disabled = true;
       }
+      populateEmployeeFilter();
       suggestEmployee();
       loadLeads();
     })
@@ -534,7 +581,7 @@ function loadLeads() {
         return;
       }
       allLeads = data.leads || [];
-      renderKPIs(allLeads);
+      populateEmployeeFilter();
       applyFilters();
     })
     .catch(() => showNote('مشكلة في الاتصال أثناء تحميل الأرقام', true));
@@ -554,7 +601,11 @@ function renderKPIs(leads) {
 function applyFilters() {
   const searchTerm = document.getElementById('searchInput').value.trim();
   const statusFilter = document.getElementById('statusFilter').value;
+  const employeeFilter = document.getElementById('employeeFilter').value;
   let filtered = allLeads;
+  if (employeeFilter && (currentRole === 'admin' || currentRole === 'manager')) {
+    filtered = filtered.filter(l => l.employee === employeeFilter);
+  }
   if (statusFilter) {
     filtered = filtered.filter(l => l.status === statusFilter);
   }
@@ -564,6 +615,7 @@ function applyFilters() {
       (l.customerName && String(l.customerName).includes(searchTerm))
     );
   }
+  renderKPIs(filtered);
   renderLeads(sortLeads(filtered));
 }
 
