@@ -477,11 +477,25 @@ function formatDateTimeForInput(val) {
   } catch (e) { return ''; }
 }
 
+function formatTime12hAr(time24) {
+  if (!time24) return '';
+  const m = String(time24).trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return '';
+  let h = parseInt(m[1], 10);
+  const mins = m[2];
+  if (isNaN(h) || h < 0 || h > 23) return '';
+  const period = h >= 12 ? 'م' : 'ص';
+  h = h % 12;
+  if (h === 0) h = 12;
+  return `${h}:${mins} ${period}`;
+}
+
 function formatFollowUpLabel(val) {
   const dt = formatDateTimeForInput(val);
   if (!dt) return '';
   const [datePart, timePart] = dt.split('T');
-  return timePart && timePart !== '00:00' ? `${datePart} • ${timePart}` : datePart;
+  const time12 = formatTime12hAr(timePart);
+  return time12 ? `${datePart} • ${time12}` : datePart;
 }
 
 function getFollowUpState(lead) {
@@ -955,7 +969,9 @@ function openWhatsAppTemplate(rowNum) {
 
 function formatNowStamp() {
   const d = new Date();
-  return `${d.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric' })} ${d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`;
+  const dateStr = d.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const timeStr = d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit', hour12: true });
+  return `${dateStr} ${timeStr}`;
 }
 function appendTimelineEntry(existingNotes, entryText, author) {
   const cleanEntry = String(entryText || '').trim();
