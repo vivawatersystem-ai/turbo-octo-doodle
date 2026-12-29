@@ -170,6 +170,30 @@
   </select>
   <label>الموظف المسؤول</label>
   <select id="newEmployee"></select>
+  <label>الحالة</label>
+  <select id="newStatus" onchange="toggleNewLeadExtraFields()"></select>
+  <label>المحافظة</label>
+  <select id="newGov"></select>
+  <div id="newFollowUpBox">
+    <label>تاريخ المتابعة</label>
+    <input type="date" id="newFollowUpDate">
+  </div>
+  <div id="newDealFields" class="hidden sub-block">
+    <label>المنطقة</label>
+    <input type="text" id="newArea" placeholder="المنطقة بالتفصيل">
+    <label>العنوان بالتفصيل</label>
+    <textarea id="newAddress" rows="2"></textarea>
+    <label>تفاصيل الاتفاق مع العميل</label>
+    <textarea id="newAgreement" rows="2"></textarea>
+    <label>رقم موبايل 2 (اختياري)</label>
+    <input type="text" id="newPhone2">
+    <label>تاريخ التنفيذ المتفق عليه</label>
+    <input type="date" id="newExecDate">
+    <label>نوع الجهاز</label>
+    <input type="text" id="newDevice">
+    <label>السعر</label>
+    <input type="text" id="newPrice">
+  </div>
   <label>ملاحظات</label>
   <textarea id="newNotes" rows="2"></textarea>
   <label>الأولوية</label>
@@ -313,6 +337,13 @@ function renderAlertBar(baseLeads) {
   `;
 }
 
+function toggleNewLeadExtraFields() {
+  const status = document.getElementById('newStatus')?.value || 'جديد';
+  const isDeal = status === 'تم الاتفاق';
+  document.getElementById('newDealFields')?.classList.toggle('hidden', !isDeal);
+  document.getElementById('newFollowUpBox')?.classList.toggle('hidden', isDeal || status === 'رفض');
+}
+
 function populateStaticLists() {
   const statusFilter = document.getElementById('statusFilter');
   const allOpt = document.createElement('option');
@@ -324,6 +355,27 @@ function populateStaticLists() {
     statusFilter.appendChild(opt);
   });
 
+  const newStatusSelect = document.getElementById('newStatus');
+  if (newStatusSelect) {
+    newStatusSelect.innerHTML = '';
+    STATUSES.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s; opt.textContent = s;
+      newStatusSelect.appendChild(opt);
+    });
+    newStatusSelect.value = 'جديد';
+  }
+
+  const newGovSelect = document.getElementById('newGov');
+  if (newGovSelect) {
+    newGovSelect.innerHTML = '<option value="">— اختر —</option>';
+    GOVERNORATES.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g; opt.textContent = g;
+      newGovSelect.appendChild(opt);
+    });
+  }
+
   const ddGovSelect = document.getElementById('ddGov');
   const ddEmptyOpt = document.createElement('option');
   ddEmptyOpt.value = ''; ddEmptyOpt.textContent = '— اختر —';
@@ -334,6 +386,7 @@ function populateStaticLists() {
     ddGovSelect.appendChild(opt);
   });
 
+  toggleNewLeadExtraFields();
   suggestEmployee();
 }
 
@@ -589,10 +642,27 @@ function submitLead(force) {
   const phone = document.getElementById('newPhone').value.trim();
   const customerName = document.getElementById('newName').value.trim();
   const customerType = document.getElementById('newCustomerType').value;
+  const status = document.getElementById('newStatus').value || 'جديد';
+  const governorate = document.getElementById('newGov').value;
+  const followUpDate = document.getElementById('newFollowUpDate').value;
+  const area = document.getElementById('newArea').value.trim();
+  const addressDetails = document.getElementById('newAddress').value.trim();
+  const agreementDetails = document.getElementById('newAgreement').value.trim();
+  const phone2 = document.getElementById('newPhone2').value.trim();
+  const executionDate = document.getElementById('newExecDate').value;
+  const deviceType = document.getElementById('newDevice').value.trim();
+  const price = document.getElementById('newPrice').value.trim();
   const rawNotes = document.getElementById('newNotes').value.trim();
   const notes = rawNotes ? appendTimelineEntry('', rawNotes, currentUserName || 'النظام') : '';
+
   if (!phone || !customerName || !customerType || !rawNotes) {
     document.getElementById('addMsg').textContent = 'لازم تملي كل البيانات (رقم الواتساب، اسم العميل، نوع العميل، ملاحظات)';
+    document.getElementById('addMsg').className = 'error';
+    return;
+  }
+
+  if (status === 'تم الاتفاق' && (!governorate || !area || !addressDetails || !agreementDetails || !executionDate || !deviceType || !price)) {
+    document.getElementById('addMsg').textContent = 'لازم تملي كل بيانات الاتفاق (المحافظة، المنطقة، العنوان بالتفصيل، تفاصيل الاتفاق، تاريخ التنفيذ، نوع الجهاز، السعر) - رقم موبايل 2 اختياري بس';
     document.getElementById('addMsg').className = 'error';
     return;
   }
@@ -611,6 +681,16 @@ function submitLead(force) {
     customerType,
     department: document.getElementById('newDept').value,
     employeeOverride: document.getElementById('newEmployee').value,
+    status,
+    governorate,
+    followUpDate: (status === 'تم الاتفاق' || status === 'رفض') ? '' : followUpDate,
+    area,
+    addressDetails,
+    agreementDetails,
+    phone2,
+    executionDate,
+    deviceType,
+    price,
     notes,
     priority: document.getElementById('newPriority').value,
     confirmDuplicate: !!force
@@ -635,12 +715,14 @@ function submitLead(force) {
         document.getElementById('addMsg').className = 'error';
         return;
       }
-      document.getElementById('addMsg').textContent = `تمت الإضافة، اتوزع على: ${data.assignedEmployee}`;
+      document.getElementById('addMsg').textContent = `تمت الإضافة، اتوزع على: ${data.assignedEmployee}` + woNote(data);
       document.getElementById('addMsg').className = 'success';
-      document.getElementById('newPhone').value = '';
-      document.getElementById('newName').value = '';
-      document.getElementById('newNotes').value = '';
+      ['newPhone', 'newName', 'newNotes', 'newFollowUpDate', 'newArea', 'newAddress', 'newAgreement', 'newPhone2', 'newExecDate', 'newDevice', 'newPrice']
+        .forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('newCustomerType').value = '';
+      document.getElementById('newGov').value = '';
+      document.getElementById('newStatus').value = 'جديد';
+      toggleNewLeadExtraFields();
       loadLeads();
     })
     .catch(() => {
