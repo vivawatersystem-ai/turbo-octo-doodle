@@ -920,6 +920,7 @@ function renderLeads(leads) {
     const displayDate = lead.date ? new Date(lead.date).toLocaleDateString('ar-EG') : '';
     const isExpanded = expandedRows.has(lead.rowNum);
     const fuState = getFollowUpState(lead);
+    const currentPriority = lead.priority === 'مستعجل' ? 'مستعجل' : 'عادي';
     div.innerHTML = `
       <div class="lead-row lead-summary" onclick="toggleLeadDetails(${lead.rowNum})">
         <span>
@@ -927,7 +928,7 @@ function renderLeads(leads) {
           <span class="tag" style="margin-right:6px">📱 ${escapeHtml(lead.phone)}</span>
           ${fuState === 'today' ? '<span class="tag" style="background:#fef3c7;color:#92400e">⏰ متابعة اليوم</span>' : ''}
           ${fuState === 'overdue' ? '<span class="tag" style="background:#fee2e2;color:#991b1b">⏳ متأخرة</span>' : ''}
-          ${lead.priority === 'مستعجل' ? '<span class="tag" style="background:#fee2e2;color:#991b1b">🔴</span>' : ''}
+          ${currentPriority === 'مستعجل' ? '<span class="tag" style="background:#fee2e2;color:#991b1b">🔴</span>' : ''}
           ${(currentRole === 'admin' || currentRole === 'manager') && isStale(lead) ? '<span class="tag" style="background:#fff3cd;color:#7a5b00">⚠️</span>' : ''}
         </span>
         <span>
@@ -957,6 +958,14 @@ function renderLeads(leads) {
           <select onchange="changeStatus(${lead.rowNum}, this.value)">
             ${STATUSES.map(s => `<option value="${s}" ${s === lead.status ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
+        </div>
+        <div class="lead-row sub-block" style="display:block">
+          <label style="margin-top:0">الأولوية</label>
+          <select id="priority-${lead.rowNum}">
+            <option value="عادي" ${currentPriority === 'عادي' ? 'selected' : ''}>عادي</option>
+            <option value="مستعجل" ${currentPriority === 'مستعجل' ? 'selected' : ''}>مستعجل</option>
+          </select>
+          <button class="secondary" onclick="savePriority(${lead.rowNum})">حفظ الأولوية</button>
         </div>
         ${lead.status === 'تم الاتفاق' ? `
         <div class="lead-row sub-block" style="display:block">
@@ -1064,6 +1073,23 @@ function populateGovernorateSelect(rowNum, currentGov) {
     if (g === currentGov) opt.selected = true;
     govSelect.appendChild(opt);
   });
+}
+
+function savePriority(rowNum) {
+  const sel = document.getElementById(`priority-${rowNum}`);
+  if (!sel) return;
+  const priority = sel.value === 'مستعجل' ? 'مستعجل' : 'عادي';
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    body: JSON.stringify({ action: 'updateStatus', code: currentCode, rowNum, phone: getLeadPhone(rowNum), priority })
+  })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) return showNote('خطأ: ' + data.error, true);
+      showNote('تم حفظ الأولوية');
+      loadLeads();
+    })
+    .catch(() => showNote('مشكلة في الاتصال', true));
 }
 
 function saveGovernorate(rowNum) {
