@@ -269,6 +269,20 @@ function todayKey() {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+function formatDateForInput(val) {
+  if (!val) return '';
+  const str = String(val).trim();
+  const m = str.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (m) return m[1];
+  try {
+    const d = new Date(val);
+    if (isNaN(d)) return '';
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  } catch (e) {
+    return '';
+  }
+}
+
 function getFollowUpState(lead) {
   if (['تم الاتفاق', 'رفض'].indexOf(lead.status) !== -1) return 'none';
   const key = formatDateForInput(lead.followUpDate);
@@ -697,9 +711,9 @@ function applyFilters() {
 
 function sortLeads(leads) {
   const sortByFollowUp = (arr) => {
-    const withDate = arr.filter(l => l.followUpDate);
-    const withoutDate = arr.filter(l => !l.followUpDate);
-    withDate.sort((a, b) => new Date(a.followUpDate) - new Date(b.followUpDate));
+    const withDate = arr.filter(l => formatDateForInput(l.followUpDate));
+    const withoutDate = arr.filter(l => !formatDateForInput(l.followUpDate));
+    withDate.sort((a, b) => formatDateForInput(a.followUpDate).localeCompare(formatDateForInput(b.followUpDate)));
     return [...withDate, ...withoutDate.slice().reverse()];
   };
   const urgent = leads.filter(l => l.priority === 'مستعجل');
@@ -890,20 +904,6 @@ function archiveNow() {
       }
     })
     .catch(() => alert('في مشكلة في الاتصال'));
-}
-
-function formatDateForInput(val) {
-  if (!val) return '';
-  try {
-    const str = String(val).trim();
-    const m = str.match(/^(\d{4}-\d{2}-\d{2})/);
-    if (m) return m[1];
-    const d = new Date(val);
-    if (isNaN(d)) return '';
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  } catch (e) {
-    return '';
-  }
 }
 
 function renderLeads(leads) {
